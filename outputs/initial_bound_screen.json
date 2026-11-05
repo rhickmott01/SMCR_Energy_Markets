@@ -1,0 +1,14 @@
+[
+  {
+    "m": 0.05,
+    "initial_unmet_MW": 0.0,
+    "initial_adequacy_margin": -0.0745828245828245,
+    "initial_required_margin": 0.05
+  },
+  {
+    "m": 0.3,
+    "initial_unmet_MW": 0.0,
+    "initial_adequacy_margin": -0.0745828245828245,
+    "initial_required_margin": 0.3
+  }
+]

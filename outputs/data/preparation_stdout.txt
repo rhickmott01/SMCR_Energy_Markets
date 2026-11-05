@@ -1,0 +1,32 @@
+{
+  "gas_window": [
+    "2021-01",
+    "2025-12"
+  ],
+  "gas_n": 60,
+  "gas_missing": 0,
+  "gas_beta_log_intercept_trend_sin_cos": [
+    1.5157478725963098,
+    -0.12089152392759327,
+    -0.14385816294484438,
+    -0.013738175331716652
+  ],
+  "gas_residual_sd": 0.3933685791894318,
+  "gas_residual_lag1": 0.828627870064575,
+  "gas_log_trend_per_year": -0.12089152392759327,
+  "gas_half_window_means": [
+    4.612333333333334,
+    2.820666666666667
+  ],
+  "electricity_product": "PJM WH Real Time Peak",
+  "electricity_year": 2025,
+  "electricity_n_rows": 232,
+  "electricity_missing": 0,
+  "electricity_negative_rows": 0,
+  "electricity_outside_delivery_year_removed": 3,
+  "electricity_months": 12,
+  "monthly_pair_correlation": 0.2366358891536167,
+  "electricity_role": "diagnostic only; 12 months insufficient for joint seasonal uncertainty fitting",
+  "aggregation": "unweighted mean of published daily weighted indices by delivery-start month; NOT all-hours LMP",
+  "future_gas": "six-month residual block bootstrap; trend frozen at Dec 2025; seasonality repeated"
+}

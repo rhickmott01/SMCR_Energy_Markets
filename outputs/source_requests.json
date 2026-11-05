@@ -1,0 +1,29 @@
+[
+  {
+    "name": "henry_hub",
+    "url": "https://www.eia.gov/dnav/ng/hist_xls/RNGWHHDm.xls",
+    "retrieved_utc": "2026-11-05T16:23:22.145605+00:00",
+    "status": 200,
+    "bytes": 49664,
+    "content_type": "application/vnd.ms-excel",
+    "sha256": "0426d2d6a14ab697aaa8582f696611f883e12af986bc0194021700f9e451ba28"
+  },
+  {
+    "name": "electricity_2025",
+    "url": "https://www.eia.gov/electricity/wholesale/xls/archive/ice_electric-2025final.xlsx",
+    "retrieved_utc": "2026-11-05T16:23:22.452578+00:00",
+    "status": 200,
+    "bytes": 92432,
+    "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "sha256": "5890d90e227ddff14e2beadf231a7a5792c6328f697466f4e2383982a600780b"
+  },
+  {
+    "name": "pjm_probe",
+    "url": "https://api.pjm.com/api/v1/da_hrl_lmps?startRow=1&rowCount=1&datetime_beginning_ept=1/1/2025%2000:00to1/1/2025%2023:00",
+    "retrieved_utc": "2026-11-05T16:23:22.625703+00:00",
+    "status": 401,
+    "bytes": 0,
+    "content_type": null,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "status": "deferred",
+  "reason": "Initial fleet and demand are illustrative and initial adequacy/unmet-demand screens fail. No defensible feasible optimization problem established.",
+  "optimizer_evaluations": 0,
+  "converged": false,
+  "design_used": "v_init",
+  "note": "No spending ceiling invented to manufacture a feasible optimum. Physical funding enforced in ODE."
+}

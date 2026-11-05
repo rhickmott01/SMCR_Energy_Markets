@@ -1,0 +1,54 @@
+"""Generate a compact numerical parameter + variable dictionary."""
+from pathlib import Path
+import sys,csv,ast
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from grid_constants import c,v_init,v_lb,v_ub
+from grid_emissions_model import Y_NAMES
+import numpy as np
+rows=[]
+def add(symbol,code,units,value,role,source,status='illustrative',bounds='',uncertainty='fixed',transform='none',currency='not applicable'):
+ rows.append(dict(symbol=symbol,code_name=code,units=units,initial_or_value=str(value),bounds=bounds,role=role,source_location=source,status=status,original_year_currency=currency,transformation=transform,uncertainty_treatment=uncertainty))
+for i,(symbol,units) in enumerate(zip(['X_N','X_R','X_F','X_S','E','K','P_cap'],['MW']*4+['Mt CO2','$','$/MW-year'])):
+ add(symbol,f'x[{i}]',units,c.x_init[i],'state','original grid_emissions_model.py:x_init',currency='draft dollar year unspecified' if i>=5 else 'not applicable')
+for i,(symbol,code,units) in enumerate(zip(['m','I_R_min','q_N'],['c._v[0]','c._v[1]','c._v[2]'],['fraction','$/year','dimensionless'])):
+ add(symbol,code,units,v_init[i],'design variable v','draft reserve/floor/pulse; bounds are v1 study choices',bounds=f'[{v_lb[i]},{v_ub[i]}]',currency='draft dollar year unspecified' if i==1 else 'not applicable')
+unit_map={'base_year':'calendar year','years':'year','time_step':'year','H':'hours/year','costs':'$/MW','delta':'1/year','e_N':'t CO2/MWh','e_F':'t CO2/MWh','a_N':'fraction','a_F_max':'fraction','kappa_R0':'fraction','X_half':'MW','kappa_S':'fraction','storage_duration':'hours','P_cap_max':'$/MW-year','sigma_k':'dimensionless','tau_P':'year','g':'1/year','retirement_taper':'year','investment_cap':'$/year','demand_base':'MW','demand_growth':'1/year','peak_factor':'dimensionless','heat_rate':'MMBtu/MWh','var_OM':'$/MWh','gas_mean':'$/MMBtu','gas_revert':'1/year','gas_vol':'($/MMBtu)/sqrt(year)','gas_floor':'$/MMBtu','seed':'integer ID','gas_multiplier':'dimensionless','growth_multiplier':'dimensionless','scalar_cvs':'dimensionless'}
+new={'base_year','retirement_taper','storage_duration','scalar_cvs','gas_multiplier','growth_multiplier'}
+for name,unit in unit_map.items():
+ value=getattr(c,name);loc='grid_constants.py:c.'+name
+ status='literature-supported' if name=='storage_duration' else 'illustrative'
+ source=loc+'; '+('Wang et al. PDF p.6 (duration premise only)' if name=='storage_duration' else 'v1 implementation assumption' if name in new else 'original grid draft')
+ if name=='H':status='unit convention'
+ add(name,'c.'+name,unit,np.asarray(value).tolist(),'uncertain parameter' if name in ['gas_multiplier','growth_multiplier'] else 'fixed parameter c',source,status,
+     uncertainty='lognormal median 1, CV .10/.11/.12' if name in ['gas_multiplier','growth_multiplier'] else 'fixed; stochastic path parameters where applicable',
+     currency='draft dollar year unspecified' if '$' in unit else 'not applicable')
+# Original synthetic-path assumptions retained as small visible literals.
+for code,value,unit,source in [
+ ('load_seasonal_amplitude',.08,'fraction','draft demand block'),('load_noise_sd',.02,'fraction','draft demand block'),
+ ('peak_seasonal_amplitude',.10,'fraction','draft peak block'),('aR_mean',.30,'fraction','draft renewable block'),
+ ('aR_AR1',.6,'dimensionless','draft renewable block'),('aR_noise_sd',.04,'fraction','draft renewable block'),
+ ('aR_seasonal_amplitude',.05,'fraction','draft renewable block'),('aR_lower',.05,'fraction','draft renewable block'),
+ ('aR_upper',.65,'fraction','draft renewable block'),('retirement_pulse_rate',3000.,'MW/year','draft extra retirement schedule'),
+ ('retirement_pulse_start',10.,'year since start','draft extra retirement schedule'),('retirement_pulse_end',15.,'year since start','draft extra retirement schedule'),
+ ('bootstrap_block',6,'months','v1 modest persistence assumption'),('fit_minimum_record',36,'months','v1 validation rule'),
+ ('gas_fit_window','2021–2025','calendar year','EIA monthly 60 observations'),('electricity_window',2025,'calendar year','EIA PJM West index')]:
+ add(code,code,unit,value,'fixed parameter c / input construction','grid_data.py or grid_emissions_model.py; '+source)
+for i,(name,unit) in enumerate(zip(['D','D_peak','a_R','P_energy','r_N'],['MW','MW','fraction','$/MWh','MW/year'])):
+ add(name,f'u[{i}]',unit,'time series','exogenous input' if i<4 else 'policy schedule','grid_data.py:generate_paths; grid_emissions_model.py:exogenous_inputs',uncertainty='pre-generated seeded path' if i<4 else 'fixed v pulse')
+for j,k in enumerate('NRFS'):
+ add(f'I_{k}_min',f'u[{5+2*j}]','$/year',2e9 if k=='R' else 0,'policy input','grid_emissions_model.py:exogenous_inputs; renewable floor uses v',currency='draft dollar year unspecified')
+ add(f'I_{k}_max',f'u[{6+2*j}]','$/year',1e10,'fixed input cap','draft investment bounds',currency='draft dollar year unspecified')
+y_units=['MW','MW','MW','fraction','MW','$/MW-year']+['$/year']*4+['MW','MW','Mt CO2/year','fraction','$/year','$/year','$/year','MW/year','$/year','MW']
+for i,(name,unit) in enumerate(zip(Y_NAMES,y_units)):
+ add(name,f'y[{i}]',unit,'computed','diagnostic output','grid_emissions_model.py:system; formula in model note')
+add('f','analysis return f','Mt CO2','E[-1]','objective','grid_emissions_model.py:analysis')
+for i in range(3):add(f'g{i+1}',f'analysis return g[{i}]','dimensionless','computed','feasibility metric','grid_emissions_model.py:feasibility; normalization in model note')
+fit_path=Path('outputs/data/fit_diagnostics.json')
+if fit_path.exists():
+ import json
+ fit=json.loads(fit_path.read_text())
+ for key in ['gas_beta_log_intercept_trend_sin_cos','gas_residual_sd','gas_residual_lag1']:
+  add(key,key,'log-price fit coefficients / dimensionless',fit[key],'fitted uncertainty parameter','EIA monthly 2021–2025; scripts/prepare_data.py; outputs/data/fit_diagnostics.json','data-derived',uncertainty='empirical residual blocks',transform='log gas; remove intercept/trend/annual sin/cos')
+with Path('docs/variable_dictionary.csv').open('w') as fh:
+ writer=csv.DictWriter(fh,fieldnames=rows[0].keys(),lineterminator="\n");writer.writeheader();writer.writerows(rows)
+print(len(rows),'dictionary entries')

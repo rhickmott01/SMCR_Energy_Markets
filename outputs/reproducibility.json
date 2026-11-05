@@ -1,0 +1,33 @@
+{
+  "python": "3.15.0",
+  "executable": "/Users/robhickmott/Desktop/Python_Working_Folder/SMCR_Energy_Markets/.venv/bin/python",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "packages": {
+    "multivarious": "1.4.2",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "pandas": "3.1.1",
+    "pytest": "9.2.0",
+    "pypdf": "6.21.4",
+    "requests": "2.34.2",
+    "xlrd": "2.0.2",
+    "openpyxl": "3.1.5"
+  },
+  "multivarious_commit": "6b4ab41d8b13f72d71baa7c4dd646633378433a3",
+  "remote": "https://github.com/rhickmott01/SMCR_Energy_Markets.git",
+  "branch": "pjm-first-iteration",
+  "installation_commands": [
+    "python3 -m venv .venv",
+    ".venv/bin/python -m pip install ../multivarious pytest pypdf",
+    ".venv/bin/python -m pip install numpy scipy matplotlib pandas rich requests xlrd cairosvg",
+    ".venv/bin/python -m pip install openpyxl"
+  ],
+  "signatures": {
+    "ode4u": "(odefun, time, x0, u=None, c=None)",
+    "lognormal.rnd": "(mednX, covnX, N, R=None, seed=None)",
+    "normal.rnd": "(meanX=0.0, sdvnX=1.0, N=1, R=None, seed=None)",
+    "opt_open_history": "(L, M, N)",
+    "nms": "(func, v_init, v_lb=None, v_ub=None, hyp_in=None, consts=1.0)"
+  }
+}

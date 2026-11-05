@@ -1,0 +1,58 @@
+[
+  {
+    "scenario": "baseline",
+    "cumulative_CO2_Mt": 12147.048851659085,
+    "unmet_MWh": 181338088.75189236,
+    "unmet_fraction": 0.0039100455858051605,
+    "min_adequacy_margin": -0.24109392468247248,
+    "final_capital_dollars": 505255445702.2525,
+    "investment_dollars": 1093027498105.0374,
+    "unfunded_floor_dollars": 0.0,
+    "g_unmet": 0.14933696111522254,
+    "g_adequacy": 0.34008167363693265,
+    "g_budget": 7.62939453125e-16,
+    "feasible": false
+  },
+  {
+    "scenario": "higher_reserve",
+    "cumulative_CO2_Mt": 12142.8991005522,
+    "unmet_MWh": 181173241.0754118,
+    "unmet_fraction": 0.003906491109554807,
+    "min_adequacy_margin": -0.24109280210705908,
+    "final_capital_dollars": 556821600061.5579,
+    "investment_dollars": 1096617133343.7688,
+    "unfunded_floor_dollars": 0.0,
+    "g_unmet": 0.14934241359728756,
+    "g_adequacy": 0.3928742416856473,
+    "g_budget": 7.62939453125e-16,
+    "feasible": false
+  },
+  {
+    "scenario": "higher_renewable_floor",
+    "cumulative_CO2_Mt": 12085.140859513827,
+    "unmet_MWh": 199762772.3095564,
+    "unmet_fraction": 0.004307322038371441,
+    "min_adequacy_margin": -0.24372492942922352,
+    "final_capital_dollars": 506867720848.7418,
+    "investment_dollars": 1092580033996.542,
+    "unfunded_floor_dollars": 0.0,
+    "g_unmet": 0.15619170310417,
+    "g_adequacy": 0.3423695038514988,
+    "g_budget": 7.62939453125e-16,
+    "feasible": false
+  },
+  {
+    "scenario": "avoid_extra_nuclear_retirement",
+    "cumulative_CO2_Mt": 11335.753260546964,
+    "unmet_MWh": 181338088.75189236,
+    "unmet_fraction": 0.0039100455858051605,
+    "min_adequacy_margin": -0.24109392468247248,
+    "final_capital_dollars": 494203778015.3897,
+    "investment_dollars": 1093027498105.0374,
+    "unfunded_floor_dollars": 0.0,
+    "g_unmet": 0.14933696111522254,
+    "g_adequacy": 0.34008167363693265,
+    "g_budget": 7.62939453125e-16,
+    "feasible": false
+  }
+]

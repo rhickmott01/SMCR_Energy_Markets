@@ -1,0 +1,26 @@
+[
+  {
+    "source": "/Users/robhickmott/Desktop/Python_Working_Folder/Dynamic_Systems_Reference_Files/climate_data_howto.md",
+    "original_copy": "reference/originals/15_climate_data_howto.md",
+    "working_copy": "reference/working/climate_data_howto.md",
+    "sha256": "5e5e7cc2f4ff19ae5d1e56a98af824afa8f5a7abaa84f64f8fc1d6ca161f75e1"
+  },
+  {
+    "source": "/Users/robhickmott/Desktop/Python_Working_Folder/Dynamic_Systems_Reference_Files/grid_emissions_model.py",
+    "original_copy": "reference/originals/18_grid_emissions_model.py",
+    "working_copy": "reference/working/grid_emissions_model.py",
+    "sha256": "05660d26e23a4b7cbe28cf55beea4f3fca6a22b043bbe26ea7c63fa278300fc1"
+  },
+  {
+    "source": "/Users/robhickmott/Desktop/Python_Working_Folder/Dynamic_Systems_Reference_Files/climate_constants.py",
+    "original_copy": "reference/originals/14_climate_constants.py",
+    "working_copy": "reference/working/climate_constants.py",
+    "sha256": "65eed5cf5389f9222df0eee2fc43c5969e0d4d24d87ebf47324264c5d781d62d"
+  },
+  {
+    "source": "/Users/robhickmott/Desktop/Python_Working_Folder/Dynamic_Systems_Reference_Files/fair_lite_demo.py",
+    "original_copy": "reference/originals/17_fair_lite_demo.py",
+    "working_copy": "reference/working/fair_lite_demo.py",
+    "sha256": "053c1a33011050b5ae21f07a3490c10352881a8a409d4ae9612b1bad8caa8cc4"
+  }
+]

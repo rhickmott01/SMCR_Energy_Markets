@@ -1,0 +1,25 @@
+{
+  "n": 3,
+  "v": [
+    0.15,
+    2000000000.0,
+    1.0
+  ],
+  "cv_multiplier": 1.2,
+  "scalar_cvs": [
+    0.12,
+    0.12
+  ],
+  "CO2_quantiles": {
+    "0.05": 12102.760764136707,
+    "0.5": 12156.745189050655,
+    "0.95": 12398.678938916157
+  },
+  "violation_frequencies": {
+    "g_unmet": 1.0,
+    "g_adequacy": 1.0,
+    "g_budget": 0.0
+  },
+  "seconds": 0.30823774999953457,
+  "mode": "observed-gas-informed illustrative model"
+}

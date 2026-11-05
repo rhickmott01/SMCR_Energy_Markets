@@ -1,0 +1,1 @@
+Artifact audit passed: first six assignments; 28 markers; all reference hashes; 318 saved paths; editable SVG text; 3000x2400 PNG at 300 dpi; one-page vector PDF.

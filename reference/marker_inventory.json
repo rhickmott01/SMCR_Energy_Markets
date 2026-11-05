@@ -1,0 +1,226 @@
+[
+  {
+    "file": "climate_constants.py",
+    "line": 73,
+    "excerpt": "_N = 6   # number of design variables                          # *",
+    "status": "changed",
+    "destination": "grid_constants.py:c._N",
+    "reason": "Six climate levers become three existing grid policy levers; actual dimension 3."
+  },
+  {
+    "file": "climate_constants.py",
+    "line": 74,
+    "excerpt": "_M = 3   # number of design constraints                        # *",
+    "status": "changed",
+    "destination": "grid_constants.py:c._M",
+    "reason": "Three grid feasibility metrics: unmet power, adequacy shortfall, budget excess; dimension retained but meanings replaced."
+  },
+  {
+    "file": "climate_constants.py",
+    "line": 75,
+    "excerpt": "_L = 6   # number of random values                             # *",
+    "status": "changed",
+    "destination": "grid_constants.py:c._L",
+    "reason": "Two scalar multipliers logged; full stochastic monthly paths and seeds saved separately. No unlogged random mechanism."
+  },
+  {
+    "file": "climate_constants.py",
+    "line": 552,
+    "excerpt": "# * Planck radiation (well-constrained, ~3.85 (W/m\u00b2)/K from Stefan-Boltzmann),",
+    "status": "intentionally omitted",
+    "destination": "docs/model_note.md:Scope",
+    "reason": "Explanatory climate feedback bullet, not a grid modification marker. Inventory retains it literally; no cloud/radiative physics in PJM model."
+  },
+  {
+    "file": "climate_constants.py",
+    "line": 553,
+    "excerpt": "# * water vapor + lapse rate (moderate, fairly well-constrained combined),",
+    "status": "intentionally omitted",
+    "destination": "docs/model_note.md:Scope",
+    "reason": "Explanatory climate feedback bullet, not a grid modification marker. Inventory retains it literally; no cloud/radiative physics in PJM model."
+  },
+  {
+    "file": "climate_constants.py",
+    "line": 554,
+    "excerpt": "# * surface albedo (smaller, moderate uncertainty),",
+    "status": "intentionally omitted",
+    "destination": "docs/model_note.md:Scope",
+    "reason": "Explanatory climate feedback bullet, not a grid modification marker. Inventory retains it literally; no cloud/radiative physics in PJM model."
+  },
+  {
+    "file": "climate_constants.py",
+    "line": 555,
+    "excerpt": "# * cloud feedback (the dominant source of uncertainty, but not all of it).",
+    "status": "intentionally omitted",
+    "destination": "docs/model_note.md:Scope",
+    "reason": "Explanatory climate feedback bullet, not a grid modification marker. Inventory retains it literally; no cloud/radiative physics in PJM model."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 446,
+    "excerpt": "hyp = [ 2,   1e-1,   3e-1,  2e-1,  5000,      1e3,   0.5, 1,    0.1 ]  # *",
+    "status": "intentionally omitted",
+    "destination": "grid_demo.py:scenarios; outputs/optimization_status.json",
+    "reason": "Optimizer deferred after physical feasibility screens fail. No tuned hyperparameters or successful convergence invented."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 466,
+    "excerpt": "u = exogenous_inputs(time, c)                                           # *",
+    "status": "intentionally omitted",
+    "destination": "grid_emissions_model.py:exogenous_inputs",
+    "reason": "No optimized design exists; use v_init input construction. MW, $/MWh, $/yr replace GHG trajectories."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 472,
+    "excerpt": "title=\"optimized\", fignum=4, filename=\"fair_lite_demo-4.pdf\")  # *",
+    "status": "intentionally omitted",
+    "destination": "grid_demo.py:plot_my_designs",
+    "reason": "No optimum plot claimed; initial/scenario plots instead."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 516,
+    "excerpt": "x0 = np.hstack([c.R0, c.Ga0,   1900.0, 335.0, 1.2, 0.3, 0.0, 0.0, c.GDP_0]) # *",
+    "status": "changed",
+    "destination": "grid_constants.py:c.x_init; grid_emissions_model.py:simulate",
+    "reason": "Replace climate states with seven grid stocks [MW, Mt, $, $/MW-year], using draft initial conditions, illustrative."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 525,
+    "excerpt": "u = exogenous_inputs(time, c)  # compute the emissions plan         # *",
+    "status": "changed",
+    "destination": "grid_emissions_model.py:exogenous_inputs",
+    "reason": "Policies set investment floors and retirement; pre-generated load/weather/gas paths are paired across comparisons."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 594,
+    "excerpt": "fig1, ax1 = plt.subplots(3, 2, num=fignum, figsize=(8, 8), sharex=True)   # *",
+    "status": "changed",
+    "destination": "grid_demo.py:plot_my_designs",
+    "reason": "Separate small figures for capacities, delivered generation, annual/cumulative CO2, price, adequacy, capital, investment, unmet/spill and floor gaps."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 596,
+    "excerpt": "# * from here ...",
+    "status": "changed",
+    "destination": "grid_demo.py:plot_my_designs specs",
+    "reason": "Start of original plot block: climate concentrations/temperature/SLR/cost replaced with grid states/diagnostics and audited units."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 654,
+    "excerpt": "# * ... to here",
+    "status": "changed",
+    "destination": "grid_demo.py:plot_my_designs specs",
+    "reason": "End of original plot block: all outputs described in prior entry; no climate variables imported."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 673,
+    "excerpt": "# print the plotted simulation results to the screen                    # *",
+    "status": "changed",
+    "destination": "grid_demo.py:scenarios; outputs/scenario_summary.csv",
+    "reason": "Machine-readable metrics plus CLI JSON replace printout of 2100 climate outputs. Records unmet energy alongside emissions."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 684,
+    "excerpt": "# * from here ...",
+    "status": "changed",
+    "destination": "grid_constants.py:SCENARIOS",
+    "reason": "Start scenario block: baseline and three one-lever policy comparisons, hypothetical 2026 onward; paired inputs."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 692,
+    "excerpt": "# * ... to here",
+    "status": "changed",
+    "destination": "grid_constants.py:SCENARIOS",
+    "reason": "End scenario block: m .15\u2192.25; R floor $2\u2192$4B/yr; retirement multiplier 1\u21920."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 699,
+    "excerpt": "# * from here ...",
+    "status": "changed",
+    "destination": "grid_constants.py:v_lb,v_ub,v_init",
+    "reason": "Start bounds/init block: [m,floor,retire] bounds [.05,0,0] to [.30,6e9,2], initial [.15,2e9,1]. Illustrative study choices."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 711,
+    "excerpt": "# * ... to here",
+    "status": "changed",
+    "destination": "grid_constants.py:v_lb,v_ub,v_init",
+    "reason": "End bounds/init block: preserve one initial design, no duplicate overwrite of the guess."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 718,
+    "excerpt": "t_end = 75    # number of years  in the time simulation                 # *",
+    "status": "changed",
+    "destination": "grid_constants.py:c.years",
+    "reason": "75-year climate horizon becomes original 30-year grid horizon [yr]."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 719,
+    "excerpt": "n_time = 300  # number of points in the time simulation                 # *",
+    "status": "changed",
+    "destination": "grid_constants.py:c.__init__",
+    "reason": "300 samples become 361 points, monthly spacing including endpoints."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 723,
+    "excerpt": "u = exogenous_inputs(time, c)                                           # *",
+    "status": "changed",
+    "destination": "grid_emissions_model.py:exogenous_inputs",
+    "reason": "13 input rows replace three emissions inputs. Inputs generated after scalar samples, before ODE calls."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 725,
+    "excerpt": "# initial states: CO2 acum.emsn    M      N    T1   T2   SLR  PV   GDP  # *",
+    "status": "changed",
+    "destination": "grid_constants.py:c.x_init",
+    "reason": "State label: X_N,X_R,X_F,X_S,E,K,P_cap, units as model note."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 726,
+    "excerpt": "x0 = np.hstack([c.R0, c.Ga0,   1900.0, 335.0, 1.2, 0.3, 0.0, 0.0, c.GDP_0]) # *",
+    "status": "changed",
+    "destination": "grid_constants.py:c.x_init; grid_emissions_model.py:simulate",
+    "reason": "Actual initial vector [60000,20000,80000,5000,0,5e10,40000]; illustrative draft values, not calibrated fleet."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 731,
+    "excerpt": "title=\"initial guess\", fignum=3, filename=\"fair_lite_demo-3.pdf\") # *",
+    "status": "changed",
+    "destination": "grid_demo.py:scenarios initial plot",
+    "reason": "Pure plotting receives computed arrays and explicit labels. Removes undefined label_list dependence."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 743,
+    "excerpt": "N_mcs = 100  # number of monte carlo simulations                        # *",
+    "status": "retained",
+    "destination": "grid_demo.py:mcs; CLI --runs",
+    "reason": "Default 100 simulations, with smoke ensemble run separately. Counts recorded in each summary."
+  },
+  {
+    "file": "fair_lite_demo.py",
+    "line": 744,
+    "excerpt": "v_covn = 0.1 * np.ones(c._N)  # coefficient of variation of dsgn vars   # *",
+    "status": "changed",
+    "destination": "grid_demo.py:mcs; grid_constants.py:c.scalar_cvs",
+    "reason": "Hold v fixed; sample uncertain gas/load multipliers with medians 1 and CV .10/.11/.12. No lognormal randomization of zero/bounded policies."
+  }
+]
