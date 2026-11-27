@@ -1,4 +1,4 @@
-"""Noninteractive initial-design, scenario, sensitivity, and fixed-policy uncertainty runs."""
+"""Noninteractive scenarios, optimization, Monte Carlo and sensitivity runs."""
 from pathlib import Path
 import argparse
 import json
@@ -12,6 +12,7 @@ from multivarious.rvs import lognormal
 from grid_constants import c, v_init, SCENARIOS
 from grid_data import generate_paths
 from grid_emissions_model import simulate, analysis, metrics, feasibility, design_variable_study
+from grid_design_studies import optimize_design, run_design_studies
 
 plt.rcParams.update({'font.size':9,'svg.fonttype':'none','pdf.fonttype':42})
 
@@ -65,10 +66,6 @@ def scenarios(out,gas_history=None):
                          feasible=bool(np.all(g<=1e-10))))
         np.savez_compressed(Path(out,f'{name}_trajectory.npz'),time=t,x=xs,y=ys,u=us)
     pd.DataFrame(rows).to_csv(Path(out,'scenario_summary.csv'),index=False)
-    status={'status':'deferred','reason':'Initial fleet and demand are illustrative and initial adequacy/unmet-demand screens fail. No defensible feasible optimization problem established.',
-            'optimizer_evaluations':0,'converged':False,'design_used':'v_init',
-            'note':'No spending ceiling invented to manufacture a feasible optimum. Physical funding enforced in ODE.'}
-    Path(out,'optimization_status.json').write_text(json.dumps(status,indent=2))
     return rows
 
 def mcs(out,n=100,multiplier=1.,gas_history=None):
@@ -77,14 +74,14 @@ def mcs(out,n=100,multiplier=1.,gas_history=None):
     label=f'cv_{multiplier:.2f}'; cvs=c.scalar_cvs*multiplier
     history=Path(out,f'{label}_history.csv')
     with history.open('w') as fh:
-        fh.write('# v_m,v_Rfloor,v_retire,r_gas,r_growth,f_CO2,g_unmet,g_adequacy,g_budget\n')
+        fh.write('# v_m,v_Rfloor,v_retire,r_gas,r_growth,e_F,f_CO2,g_unmet,g_adequacy,g_budget\n')
         for i in range(n):
             seed=10000+i
             r=np.atleast_1d(lognormal.rnd([1.,1.],cvs,1,seed=seed))
             ctx=c(seed=20000+i,gas_multiplier=float(r[0]),growth_multiplier=float(r[1]),gas_history=gas_history)
-            ctx._r=r.copy(); ctx.paths=generate_paths(ctx); ctx._history_file=fh
+            ctx._r=np.array([r[0],r[1],ctx.e_F]); ctx.paths=generate_paths(ctx); ctx._history_file=fh
             f,g=analysis(v_init,ctx)
-            # Save full paths and hash, because _L counts only TWO scalar draws.
+            # Save full paths; this legacy ensemble holds e_F at its nominal value.
             path=paths_dir/f'{label}_{i:03d}.npz'; np.savez_compressed(path,**ctx.paths)
             import hashlib
             row=dict(run=i,scalar_seed=seed,path_seed=ctx.seed,path_file=str(path),
@@ -118,14 +115,19 @@ def sensitivity(out):
     ax.legend(); fig.tight_layout(); fig.savefig(Path(out,'sensitivity.png'),dpi=180); plt.close(fig)
 
 def main():
-    parser=argparse.ArgumentParser(); parser.add_argument('mode',choices=['scenarios','uncertainty','sensitivity','optimize','all'])
+    parser=argparse.ArgumentParser(); parser.add_argument('mode',choices=['scenarios','uncertainty','sensitivity','optimize','design-studies','all'])
     parser.add_argument('--runs',type=int,default=100); parser.add_argument('--out',default='outputs'); parser.add_argument('--gas-history')
     args=parser.parse_args(); out=Path(args.out); out.mkdir(parents=True,exist_ok=True)
-    if args.runs<1: parser.error('--runs must be positive')
-    if args.mode in ['scenarios','all','optimize']: print(json.dumps(scenarios(out,args.gas_history),indent=2))
+    if args.runs<(2 if args.mode=='design-studies' else 1):
+        parser.error('--runs must be at least 2 for design-studies and positive otherwise')
+    if args.mode in ['scenarios','all']: print(json.dumps(scenarios(out,args.gas_history),indent=2))
     if args.mode in ['sensitivity','all']: sensitivity(out)
     if args.mode in ['uncertainty','all']:
         for scale in [1.,1.1,1.2]: print(json.dumps(mcs(out,args.runs,scale,args.gas_history),indent=2))
-    if args.mode=='optimize': print('Optimization deferred; see optimization_status.json. No optimizer run claimed.')
+    study_out=out/'design_studies'
+    if args.mode=='optimize':
+        print(json.dumps(optimize_design(study_out,args.gas_history),indent=2))
+    if args.mode=='design-studies':
+        print(json.dumps(run_design_studies(study_out,args.runs,args.gas_history),indent=2))
 
 if __name__=='__main__': main()

@@ -4,18 +4,19 @@ import numpy as np
 class c:
     _N = 3                 # m, renewable funding floor, retirement multiplier
     _M = 3                 # unmet energy, adequacy shortfall, budget excess
-    _L = 2                 # scalar gas-level and load-growth multipliers; paths separate
+    _L = 3                 # gas level, load growth and fossil emissions factor
     _v = None
     _r = None
     _history_file = None
 
-    base_year = 2026        # hypothetical start, not a calibrated initial fleet
+    base_year = 2026        # hypothetical projection year; historical anchor is 2024
     years = 30.
     time_step = 1 / 12
     H = 8760.
     costs = np.array([9e6, 1.2e6, 1e6, 2e6])  # $/MW, original draft
     delta = np.array([1/60, 1/25, 1/35, 1/12]) # /yr
     e_N, e_F = 0., .45      # operational t CO2/MWh
+    e_F_triangular = (.36, .45, .54)  # provisional: existing +/-20% sensitivity
     a_N, a_F_max = .92, .88
     kappa_R0, X_half, kappa_S = .55, 40000., .85
     storage_duration = 4.   # hours, illustrative accreditation premise ONLY
@@ -23,12 +24,15 @@ class c:
     g = .20                # /yr deployable capital rate
     retirement_taper = 1.  # yr: requested extra retirement <= remaining stock / yr
     investment_cap = 1e10  # $/yr PER technology
-    demand_base, demand_growth = 140000., .015
-    peak_factor = 1.30
+    # 2024 PJM Monitor report: average and peak load plus exports (MW).
+    demand_base, demand_growth = 94787., .015
+    peak_factor = 154045. / 94787.
     heat_rate, var_OM = 7., 5. # MMBtu/MWh and $/MWh, price-proxy intercept, NOT cost debit
     gas_mean, gas_revert, gas_vol = 3.5, 1.2, 1.
     gas_floor = .5
-    x_init = np.array([60000., 20000., 80000., 5000., 0., 5e10, 40000.])
+    # 2024 PJM Monitor capacity by technology; residual 1,394.1 MW is
+    # deliberately unassigned because the model has no matching technology.
+    x_init = np.array([33452.6, 27014.8, 131812.3, 5167.3, 0., 5e10, 40000.])
     seed = 42
     gas_multiplier, growth_multiplier = 1., 1.
     scalar_cvs = np.array([.10, .10])
@@ -40,9 +44,9 @@ class c:
 
     def __init__(self, **kwargs):
         self._v = v_init.copy()
-        self._r = np.ones(2)
         for name, value in kwargs.items():
             setattr(self, name, value)
+        self._r = np.array([self.gas_multiplier, self.growth_multiplier, self.e_F], dtype=float)
         if not 0 <= self.kappa_S <= 1 or self.tau_P <= 0 or self.g < 0:
             raise ValueError('Accreditation must be in [0,1], price lag positive, and deployment rate nonnegative')
         if np.any(self.costs <= 0) or np.any(self.delta < 0) or self.time_step <= 0:

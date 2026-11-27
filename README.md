@@ -2,7 +2,7 @@
 
 Runnable first iteration for System Dynamics for Climate Response. The seven-state model retains the user's `system(t,x,u,c)` structure and the instructor's analysis/design-study/plotting interfaces. It uses **multivarious ode4u**, three existing policy levers, a 30-year monthly grid, explicit shortages/curtailment, stock-limited retirement and funding-constrained investment.
 
-**Results are illustrative.** The initial fleet/load are not PJM calibration. Scenario emissions must be read with unmet demand. Optimization is deferred because the starting system fails physical feasibility, including before future policy can change the fleet. The default run holds policies fixed during uncertainty analysis.
+**Results are illustrative, not a PJM forecast.** Initial demand and technology-group capacities use 2024 PJM Monitor report values as historical anchors; the simulation still starts in hypothetical 2026, and costs, financial states, growth, and operational accreditation remain assumptions. The adequacy screen requires credited capacity to cover projected peak load but does not enforce the reserve target or certify PJM reliability compliance.
 
 ## Run
 
@@ -15,9 +15,10 @@ export MPLCONFIGDIR=/private/tmp/pjm-mpl
 .venv/bin/python grid_demo.py uncertainty --runs 3 --out outputs/smoke
 .venv/bin/python grid_demo.py all --runs 100
 .venv/bin/python grid_demo.py optimize
+.venv/bin/python grid_demo.py design-studies --runs 1000
 ```
 
-`scenarios` runs the initial design first, then baseline plus three comparisons. `all` additionally runs one-parameter sensitivity and three 100-run fixed-design ensembles (CVs .10, .11 and .12); expect roughly a minute on a recent laptop, with font-cache setup sometimes slower. `optimize` screens scenarios and records deferral; it does not invoke an optimizer. There are no mandatory prompts or GUI requirements. `--out` selects a result folder.
+`scenarios` runs the initial design first, then baseline plus three comparisons. `all` additionally runs one-parameter sensitivity and three fixed-policy relative-CV ensembles. `optimize` runs bounded Nelder-Mead optimization. `design-studies` runs optimization, all three Monte Carlo cases, and the L1 Hermite MIMO surrogate; use `--runs` to select the ensemble size. These results are written under `outputs/design_studies/` (or `<--out>/design_studies/`) so the older draft outputs are not overwritten. There are no mandatory prompts or GUI requirements. `--out` selects a result folder.
 
 Optional official-data workflow:
 
@@ -39,6 +40,8 @@ Rebuild documentation artifacts:
 .venv/bin/python scripts/reproducibility.py
 .venv/bin/python scripts/results_note.py
 .venv/bin/python scripts/artifact_audit.py
+.venv/bin/python grid_demo.py scenarios --out outputs/design_studies/policy_scenarios
+.venv/bin/python scripts/build_project_report.py
 ```
 
 The source-audit script needs local preserved reference originals from the supplied files; reference placement and hashes are in [reference/README.md](reference/README.md). Other run modes do not require copyrighted source PDFs.
@@ -63,9 +66,11 @@ python3 -m venv .venv
 * `outputs/initial_design.json`, `initial/`: first design and ten small figures.
 * `outputs/scenario_summary.csv`, `scenarios/`: machine-readable comparisons and capacity, delivered generation, annual/cumulative CO₂, price, adequacy, capital, investment, shortage/spill and unfunded-floor plots.
 * `outputs/*_trajectory.npz`: seven states, 20 diagnostics and 13 inputs with time.
-* `outputs/cv_*_history.csv`: nine numeric columns (`v[3],r[2],f,g[3]`). Companion runs CSVs retain seeds and full-path hashes; `outputs/paths/` stores the paths locally. `_L=2` counts scalar draws, not time samples.
+* `outputs/cv_*_history.csv`: legacy fixed-policy experiments; rows contain `v[3],r[3],f,g[3]`, with fossil emissions factor held at nominal.
 * `outputs/cv_*_summary.json`: sample counts, runtime, CO₂ quantiles and violation frequencies.
 * `outputs/sensitivity.csv` and PNG: one-at-a-time engineering parameter comparisons, fixed policy and seed.
+* `outputs/design_studies/`: optimization evaluation/convergence logs and plots; three Monte Carlo input/output CSVs, ECDFs, failure probabilities, Wilson intervals and reserve-target miss frequencies; surrogate penalty search, model, coefficients, held-out correlations, and importance summaries. `policy_scenarios/` contains the recalibrated policy comparison used in the report. `_L=3` records gas level, load growth and fossil emissions factor.
+* `project_report.docx`: editable report with the current scenarios, optimization, Monte Carlo cases, and multivariate surrogate results. Rebuild it after running the studies with `scripts/build_project_report.py`.
 * `outputs/data/`: observed gas fit, electricity diagnostic and cleaned local input tables.
 * `outputs/gas_informed/`: separately labeled observed-gas-informed scenario experiment.
 * `outputs/workflow/pjm_workflow.svg`, `.pdf`, `.png`: editable/vector workflow and 300 dpi raster at 254 mm intended width; [caption and notation](docs/workflow_caption.md).
@@ -73,4 +78,4 @@ python3 -m venv .venv
 * [Variable/parameter dictionary](docs/variable_dictionary.csv), [12-paper evidence register](docs/evidence_register.md), [28-entry template-change report](docs/template_changes.md), [dependency notes](docs/dependency_api.md), [executed results](docs/results.md).
 * `outputs/test_results.txt`, `numerical_audit.json`, `reproducibility.json`: checks and environment evidence.
 
-Local environments, dependency checkouts, PDFs/originals, raw datasets, full uncertainty paths and binary trajectory arrays are excluded from Git. They remain available locally; run the commands above to recreate them. No repository push or PR was requested or performed.
+Local environments, dependency checkouts, PDFs/originals, raw datasets, full uncertainty paths and binary trajectory arrays are excluded from Git. They remain available locally; run the commands above to recreate them.

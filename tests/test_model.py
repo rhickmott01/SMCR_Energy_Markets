@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 from grid_constants import c,v_init
 from grid_data import generate_paths,load_gas,fit_gas
-from grid_emissions_model import (system,simulate,analysis,investment_allocation,exogenous_inputs,Y_NAMES)
+from grid_emissions_model import (system,simulate,analysis,feasibility,investment_allocation,exogenous_inputs,Y_NAMES)
 
 def test_shapes_balance_and_finite_stocks():
     ctx=c(); t,x,dx,y,u=simulate(v_init,ctx)
@@ -21,9 +21,24 @@ def test_determinism_and_logging():
     fa,ga=analysis(v_init,a); fb,gb=analysis(v_init,b)
     assert fa==fb; np.testing.assert_array_equal(ga,gb)
     row=np.loadtxt(io.StringIO(a._history_file.getvalue()),delimiter=',')
-    assert len(row)==a._N+a._L+1+a._M==9
+    assert len(row)==a._N+a._L+1+a._M==10
     np.testing.assert_array_equal(row[:3],v_init)
-    np.testing.assert_array_equal(row[3:5],a._r)
+    np.testing.assert_array_equal(row[3:6],a._r)
+
+def test_2024_pjm_reference_baseline_and_uncertain_emissions_factor():
+    ctx=c()
+    np.testing.assert_allclose(ctx.x_init[:4],[33452.6,27014.8,131812.3,5167.3])
+    assert ctx.demand_base==94787.
+    assert ctx.peak_factor*ctx.demand_base==pytest.approx(154045.)
+    np.testing.assert_allclose(ctx._r,[1.,1.,.45])
+    assert ctx._L==3
+
+def test_adequacy_constraint_requires_peak_coverage_not_policy_reserve_target():
+    ctx=c(); ctx._v=np.array([.30,0.,0.])
+    y=np.zeros((len(Y_NAMES),3)); y[13]=[.02,.10,.05]
+    assert feasibility(y,ctx)[1]<0.
+    y[13,1]=-.01
+    assert feasibility(y,ctx)[1]==pytest.approx(.01)
 
 def test_emissions_hand_check_and_zero_factor():
     # 100 MW fossil x 8760 hours/yr x .45 t/MWh = 394200 t/yr = .3942 Mt/yr.

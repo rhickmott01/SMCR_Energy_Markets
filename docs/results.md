@@ -1,8 +1,8 @@
-# Executed results — 2026-11-05
+# Executed results — design-study update
 
-All default results below use synthetic paths and illustrative draft fleet/engineering values. The observed-gas-informed experiment is separate. Neither is a calibrated PJM forecast.
+The scenario and relative-CV tables below are retained historical outputs from the original draft baseline. Current optimization, Monte Carlo and surrogate results are reported separately at the end of this note. Neither set is a PJM forecast.
 
-## Policy comparisons
+## Historical draft-baseline policy comparisons
 
 | Scenario | Cumulative CO₂ [Mt] | Unmet energy [TWh] | Unmet share [%] | Minimum adequacy margin [%] |
 |---|---:|---:|---:|---:|
@@ -11,19 +11,19 @@ All default results below use synthetic paths and illustrative draft fleet/engin
 | higher_renewable_floor | 11980.66 | 199.73 | 0.431 | -24.29 |
 | avoid_extra_nuclear_retirement | 11227.16 | 180.45 | 0.389 | -24.03 |
 
-Increasing the renewable funding floor modestly reduces CO₂ but raises unmet energy, because the allocation diverts funds from residual fossil supply. Avoiding extra nuclear retirement reduces fossil displacement needs; natural retirement remains. Raising the reserve target has a small emissions effect in this proxy. These are conditional feedback responses, not causal forecasts. All designs fail the physical feasibility screens. Large retained capital balances reflect gross-revenue reinvestment and investment caps, not calibrated profits.
+Increasing the renewable funding floor modestly reduces CO₂ but raises unmet energy in this historical draft run. These are conditional feedback responses, not causal forecasts. The figures use the pre-recalibration fleet/load values and should not be treated as current results. Large retained capital balances reflect gross-revenue reinvestment and investment caps, not calibrated profits.
 
-## Fixed-design uncertainty
+## Historical fixed-design uncertainty
 
-Policies are v_init in every draw. Seeds are paired across relative-CV experiments. `_L=2` logs gas-level and load-growth multipliers; full monthly paths, seeds and hashes are saved separately.
+These older runs hold v_init fixed and vary gas/load multipliers only. Their `_L=2` description reflects the model at the time; the current model uses `_L=3` for design-study inputs.
 
 | Scalar CVs | Runs | CO₂ 5th / median / 95th [Mt] | Unmet / adequacy / budget violation frequencies | Runtime [s] |
 |---|---:|---|---|---:|
-| 0.10, 0.10 | 100 | 11321.6 / 12050.0 / 12986.2 | 100% / 100% / 0% | 8.30 |
-| 0.11, 0.11 | 100 | 11262.4 / 12064.2 / 13117.3 | 100% / 100% / 0% | 8.48 |
-| 0.12, 0.12 | 100 | 11218.3 / 12075.9 / 13251.2 | 100% / 100% / 0% | 8.39 |
+| 0.10, 0.10 | 100 | 11321.6 / 12050.0 / 12986.2 | 100% / 100% / 0% | 8.19 |
+| 0.11, 0.11 | 100 | 11262.4 / 12064.2 / 13117.3 | 100% / 100% / 0% | 8.18 |
+| 0.12, 0.12 | 100 | 11218.3 / 12075.9 / 13251.2 | 100% / 100% / 0% | 8.34 |
 
-These are model ensemble frequencies, not real-world reliability probabilities. The 1.10/1.20 multipliers raise starting .10 CVs to .11/.12. Separate three-run smoke ensembles exist for both synthetic and observed-gas modes. No design randomization or policy implementation uncertainty was added.
+These are historical model ensemble frequencies, not real-world reliability probabilities. The 1.10/1.20 multipliers raise starting .10 CVs to .11/.12. No policy randomization was included in these older runs.
 
 Engineering sensitivity varies e_F, demand growth and price lag by ±20%; storage accreditation varies by ±10% to remain within [0,1]. Files record actual values and results. None is an adjustable policy in the main design vector.
 
@@ -35,8 +35,7 @@ Observed-gas-informed baseline CO₂ is 12147.05 Mt. Fleet, demand and gas-to-el
 
 ## Verification
 
-..........                                                               [100%]
-10 passed in 2.59s
+Focused current checks ran 16 model and design-study tests successfully. `outputs/test_results.txt` is retained from the earlier model iteration and is not the current test log.
 
 Passed checks cover shape/history dimensions, deterministic fixed-seed repeats, policy path pairing, nonnegative stocks, zero emissions factors, explicit generation balance, finite derivatives, price bounds, oversubscribed floors, zero-capital funding, retirement boundary behavior, curtailment payments, invalid inputs, observed gas validation and halved solver step on identical linearly interpolated monthly inputs.
 
@@ -46,16 +45,48 @@ Maximum generation balance residual: 2.91e-11 MW. Largest floating-point investm
 
 Independent emissions conversion: 100 MW × 8760 h/yr × .45 t/MWh = .3942 Mt/yr. Both operational factors set to zero produce identically zero accumulated emissions.
 
-The workflow SVG/PDF/300-dpi PNG and representative scenario/data plots were rendered and visually inspected; clipped titles and confusing legend formatting were corrected. There are no generated-image labels or arrows.
+The optimization and Monte Carlo figures are generated noninteractively and saved with their underlying CSV/JSON data.
 
 ## Git and reproducibility
 
-Exact existing origin: https://github.com/rhickmott01/SMCR_Energy_Markets.git. Clone succeeded and the remote was empty. Work is on local branch `pjm-first-iteration`, with a reviewable staged first-project diff. No commit, push or PR was performed. `gh` reports its configured token invalid; the successful Git clone does not imply that CLI token was repaired. Upstream dependency updated by fast-forward to 6b4ab41d8b13f72d71baa7c4dd646633378433a3; installation/version/API details are saved.
+The current study records path and sampling seeds in its JSON metadata and per-run CSVs. No commit or push was made for this update.
 
-Executed commands include repository clone and branch creation; dependency status inspection, fast-forward update and pip install; `grid_data.py --fetch`; `scripts/prepare_data.py`; initial `grid_demo.py scenarios`; pytest; `grid_demo.py all --runs 100`; synthetic and observed-gas smoke ensembles; observed-gas scenarios; sensitivity; source/parameter/reproducibility/workflow scripts. Subsequent targeted reruns followed accounting, plotting and refinement fixes. No optimizer evaluation was executed.
+Validation included the focused model and design-study tests (16 passed), parameter-register generation, a 1,000-run-per-case end-to-end design study, and the repository artifact audit.
 
-The independent artifact audit also passed: first six constants assignments, all 28 marker entries, original reference hashes, 318 saved uncertainty paths, editable SVG text, 300-dpi PNG dimensions and one-page vector PDF. `git diff --cached --check` passes after normalizing generated text whitespace.
+
+## Current 2024-reference design studies
+
+Initial demand and technology-group capacities use 2024 PJM Monitor report values as historical anchors; the simulation begins in hypothetical 2026. Other key model parameters remain illustrative. The adequacy constraint only requires credited capacity to cover projected peak load; it does not require the policy reserve target to be met and does not establish PJM reliability compliance.
+
+Local NMS status: **converged_feasible**; 30 iterations and 93 objective evaluations. Feasible under the no-peak-shortfall screen: **True**. Reserve target met: **False**. The design is m=0.3, renewable floor ($/yr)=6e+09, retirement multiplier=0; cumulative operational CO₂=6777.82 Mt.
+
+| Case | Runs | Failures | Model failure frequency | Wilson 95% interval | Reserve target missed | CO₂ 5th / median / 95th [Mt] |
+|---|---:|---:|---:|---:|---:|---:|
+| a | 1000 | 0 | 0.0% | 0.0%–0.4% | 100.0% | 5795.5 / 6826.8 / 8044.1 |
+| b | 1000 | 0 | 0.0% | 0.0%–0.4% | 100.0% | 5745.4 / 6761.7 / 7989.3 |
+| c | 1000 | 0 | 0.0% | 0.0%–0.4% | 100.0% | 6777.8 / 6799.7 / 7004.4 |
+
+The failure event is any normalized constraint above 1e-10. Frequencies are conditional on model assumptions, not PJM reliability probabilities. See `outputs/design_studies/failure_probability.png` and the three ECDF plots.
+
+### Multivariate surrogate
+
+Selected L1 penalty=19.31; held-out correlations: f_CO2_Mt=1.000, g_adequacy=0.994; coefficient zero fraction at |coef|≤1e-03: 46.4%. Reference criteria passed: **False**. Constant outputs omitted: g_unmet, g_budget.
+
+The model, penalty search, coefficient and importance tables, held-out predictions, and performance plots are in `outputs/design_studies/`.
+
+## Recalibrated policy comparison
+
+These four comparisons use the 2024-reference initial load and technology-group capacities and a shared nominal path. They are separate from the historical draft-baseline tables above. All cases serve modeled demand under the peak-coverage screen.
+
+| Scenario | Cumulative CO₂ [Mt] | Change from baseline | Unmet energy [TWh] | Minimum adequacy margin |
+|---|---:|---:|---:|---:|
+| baseline | 7778.8 | +0.0% | 0.00 | 4.7% |
+| higher_reserve | 7750.5 | -0.4% | 0.00 | 4.7% |
+| higher_renewable_floor | 7700.7 | -1.0% | 0.00 | 3.9% |
+| avoid_extra_nuclear_retirement | 6963.2 | -10.5% | 0.00 | 4.7% |
+
+The comparison is conditional on the model structure and assumptions, not a causal estimate or PJM forecast. The reserve target is not part of the peak-coverage feasibility screen.
 
 ## Future work
 
-Calibrate initial fleet/load; acquire authorized PJM all-hours LMP and delivered-gas series; replace gross-revenue capital accumulation with sourced costs; add construction delays and hourly storage/accreditation checks; then formulate a feasible optimization and independent validation ensemble.
+Validate the 2024 historical anchor against the hypothetical 2026 start; acquire authorized PJM all-hours LMP and delivered-gas series; replace gross-revenue capital accumulation with sourced costs; add construction delays and hourly storage/accreditation checks; and independently validate the policy results.

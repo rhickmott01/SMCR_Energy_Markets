@@ -1,0 +1,4 @@
+case,runs,failures,failure_probability,ci95_low,ci95_high,g_unmet_violation_frequency,g_adequacy_violation_frequency,g_budget_violation_frequency,reserve_target_violation_frequency
+a,1000,0,0.0,0.0,0.003826898586390522,0.0,0.0,0.0,1.0
+b,1000,0,0.0,0.0,0.003826898586390522,0.0,0.0,0.0,1.0
+c,1000,0,0.0,0.0,0.003826898586390522,0.0,0.0,0.0,1.0

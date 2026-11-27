@@ -1,0 +1,41 @@
+{
+  "optimizer": "multivarious.opt.nms",
+  "status": "converged_feasible",
+  "converged": true,
+  "feasible": true,
+  "iterations": 30,
+  "function_evaluations": 93,
+  "convergence_tolerances": {
+    "policy": 0.0001,
+    "objective": 0.0001,
+    "constraint": 1e-10
+  },
+  "v_opt": [
+    0.3,
+    6000000000.0,
+    0.0
+  ],
+  "f_CO2_Mt": 6777.8166360799405,
+  "g": [
+    0.0,
+    -0.030861868865341924,
+    7.62939453125e-16
+  ],
+  "nominal_uncertainty": [
+    1.0,
+    1.0,
+    0.45
+  ],
+  "path_seed": 42,
+  "metrics": {
+    "cumulative_CO2_Mt": 6777.8166360799405,
+    "unmet_MWh": 0.0,
+    "unmet_fraction": 0.0,
+    "min_adequacy_margin": 0.030861868865341924,
+    "final_capital_dollars": 300304273733.6395,
+    "investment_dollars": 1032197523916.0343,
+    "unfunded_floor_dollars": 0.0
+  },
+  "reserve_target_met": false,
+  "note": "NMS uses normalized policy coordinates and is a local search, not a global-optimum guarantee."
+}

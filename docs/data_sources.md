@@ -15,3 +15,24 @@ EIA describes its products as ICE transaction-based indices. The workbook's “R
 Local CSV fallback: UTF-8 header `month,gas_usd_mmbtu`, dates exactly YYYY-MM-DD at month start, at least 36 ordered consecutive months, positive finite gas values. Missing/duplicate months raise an error; do not silently fill them. Record source/window/units and transformations alongside any replacement CSV. Optional electricity diagnostic exports should retain delivery date, product name, $/MWh units, daily mean/index convention, and missing-day counts. Direct PJM exports should retain hub/node, total LMP, product, and UTC and EPT timestamps and be audited before aggregation. The present model does not ingest such exports directly.
 
 The gas residual distribution is empirical, not an assumed lognormal distribution for electricity. The log transformation is applied only to strictly positive gas values. Multiplicative **scalar** regime uncertainty uses multivarious lognormal with median and CV, whose current API was inspected. No fitted empirical gas residual is represented as a CV around zero. Six-month blocks retain some persistence, with dependence lost at block joins; results need sensitivity to block length and regime assumptions before external interpretation.
+
+## PJM historical load and capacity reference
+
+The initial load and technology-group capacity values use the 2024 *State of the Market Report for PJM* from Monitoring Analytics, the independent market monitor. This is a historical reference for the model's hypothetical 2026 start, not a 2026 calibration.
+
+| Model input | Value | Report definition |
+|---|---:|---|
+| Average load `demand_base` | 94,787 MW | Volume I, Table 1, “Average Hourly Load Plus Exports,” 2024 |
+| Peak load | 154,045 MW | Volume I, Table 1, “Peak Load Plus Export,” 2024 |
+| Peak factor | 154,045 / 94,787 | Derived ratio, used to map the average-load trend to peak load |
+| Nuclear capacity | 33,452.6 MW | Section 12, Table 12-1, nuclear |
+| Renewable capacity | 27,014.8 MW | Solar + wind + hydro run-of-river |
+| Fossil capacity | 131,812.3 MW | Coal + combined cycle + natural-gas CT/steam/RICE + oil CT/steam/RICE |
+| Storage capacity | 5,167.3 MW | Battery + hydro pumped storage |
+| Unassigned residual | 1,394.1 MW | CT-other + fuel cell + RICE-other + steam-other; retained in this note, not silently added to a model category |
+
+Sources: [2024 report landing page](https://www.monitoringanalytics.com/reports/PJM_State_of_the_Market/2024.shtml); [Volume I PDF](https://www.monitoringanalytics.com/reports/PJM_State_of_the_Market/2024/2024-som-pjm-vol1.pdf), Table 1, printed p. 6; [Section 12 PDF](https://www.monitoringanalytics.com/reports/PJM_State_of_the_Market/2024/2024-som-pjm-sec12.pdf), Table 12-1, printed p. 661.
+
+The technology buckets are arithmetic sums of the table's unit-type columns, not categories published in that form. Table 12-1 totals 198,841.1 MW and reports summer installed-capacity ratings; it includes energy-only and external units and uses nameplate values for solar and wind. Its scope differs from Volume I's 179,656 MW “Installed Capacity at December 31” summary measure. The included storage MW do not establish duration or capacity accreditation. The model's 2026 initial stocks and load should therefore be described as sourced 2024 anchors with a hypothetical projection start. Demand growth, generation availability, financial states, costs, and operational accreditation remain assumptions.
+
+The provisional MCS fossil emissions-factor distribution, triangular (0.36, 0.45, 0.54) t CO₂/MWh, is not a PJM source estimate. It is an explicit uncertainty assumption based on the model's previous ±20% engineering sensitivity range.

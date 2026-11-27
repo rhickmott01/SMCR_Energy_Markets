@@ -1,0 +1,4 @@
+variable,initial,optimum,lower_bound,upper_bound
+m,0.15,0.3,0.05,0.3
+I_R_min,2000000000.0,6000000000.0,0.0,6000000000.0
+q_N,1.0,0.0,0.0,2.0

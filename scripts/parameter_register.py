@@ -9,18 +9,33 @@ rows=[]
 def add(symbol,code,units,value,role,source,status='illustrative',bounds='',uncertainty='fixed',transform='none',currency='not applicable'):
  rows.append(dict(symbol=symbol,code_name=code,units=units,initial_or_value=str(value),bounds=bounds,role=role,source_location=source,status=status,original_year_currency=currency,transformation=transform,uncertainty_treatment=uncertainty))
 for i,(symbol,units) in enumerate(zip(['X_N','X_R','X_F','X_S','E','K','P_cap'],['MW']*4+['Mt CO2','$','$/MW-year'])):
- add(symbol,f'x[{i}]',units,c.x_init[i],'state','original grid_emissions_model.py:x_init',currency='draft dollar year unspecified' if i>=5 else 'not applicable')
+ source=('Monitoring Analytics 2024 PJM State of the Market, Section 12, Table 12-1; grouped fuel capacities'
+         if i<4 else 'original grid_emissions_model.py:x_init')
+ status='data-derived historical reference (2024)' if i<4 else 'illustrative'
+ add(symbol,f'x[{i}]',units,c.x_init[i],'state',source,status,currency='draft dollar year unspecified' if i>=5 else 'not applicable')
 for i,(symbol,code,units) in enumerate(zip(['m','I_R_min','q_N'],['c._v[0]','c._v[1]','c._v[2]'],['fraction','$/year','dimensionless'])):
  add(symbol,code,units,v_init[i],'design variable v','draft reserve/floor/pulse; bounds are v1 study choices',bounds=f'[{v_lb[i]},{v_ub[i]}]',currency='draft dollar year unspecified' if i==1 else 'not applicable')
-unit_map={'base_year':'calendar year','years':'year','time_step':'year','H':'hours/year','costs':'$/MW','delta':'1/year','e_N':'t CO2/MWh','e_F':'t CO2/MWh','a_N':'fraction','a_F_max':'fraction','kappa_R0':'fraction','X_half':'MW','kappa_S':'fraction','storage_duration':'hours','P_cap_max':'$/MW-year','sigma_k':'dimensionless','tau_P':'year','g':'1/year','retirement_taper':'year','investment_cap':'$/year','demand_base':'MW','demand_growth':'1/year','peak_factor':'dimensionless','heat_rate':'MMBtu/MWh','var_OM':'$/MWh','gas_mean':'$/MMBtu','gas_revert':'1/year','gas_vol':'($/MMBtu)/sqrt(year)','gas_floor':'$/MMBtu','seed':'integer ID','gas_multiplier':'dimensionless','growth_multiplier':'dimensionless','scalar_cvs':'dimensionless'}
-new={'base_year','retirement_taper','storage_duration','scalar_cvs','gas_multiplier','growth_multiplier'}
+unit_map={'base_year':'calendar year','years':'year','time_step':'year','H':'hours/year','costs':'$/MW','delta':'1/year','e_N':'t CO2/MWh','e_F':'t CO2/MWh','e_F_triangular':'t CO2/MWh','a_N':'fraction','a_F_max':'fraction','kappa_R0':'fraction','X_half':'MW','kappa_S':'fraction','storage_duration':'hours','P_cap_max':'$/MW-year','sigma_k':'dimensionless','tau_P':'year','g':'1/year','retirement_taper':'year','investment_cap':'$/year','demand_base':'MW','demand_growth':'1/year','peak_factor':'dimensionless','heat_rate':'MMBtu/MWh','var_OM':'$/MWh','gas_mean':'$/MMBtu','gas_revert':'1/year','gas_vol':'($/MMBtu)/sqrt(year)','gas_floor':'$/MMBtu','seed':'integer ID','gas_multiplier':'dimensionless','growth_multiplier':'dimensionless','scalar_cvs':'dimensionless'}
+new={'base_year','retirement_taper','storage_duration','scalar_cvs','gas_multiplier','growth_multiplier','e_F_triangular'}
 for name,unit in unit_map.items():
  value=getattr(c,name);loc='grid_constants.py:c.'+name
  status='literature-supported' if name=='storage_duration' else 'illustrative'
  source=loc+'; '+('Wang et al. PDF p.6 (duration premise only)' if name=='storage_duration' else 'v1 implementation assumption' if name in new else 'original grid draft')
+ if name in ['demand_base','peak_factor']:
+  status='data-derived historical reference (2024)'
+  source=('Monitoring Analytics 2024 PJM State of the Market, Volume I, Table 1'
+          + ('; Average Hourly Load Plus Exports' if name=='demand_base'
+             else '; derived Peak Load Plus Export / Average Hourly Load Plus Exports'))
+ if name=='e_F_triangular':
+  status='provisional uncertainty assumption'
+  source='Existing +/-20% engineering sensitivity range; not a measured PJM distribution'
  if name=='H':status='unit convention'
- add(name,'c.'+name,unit,np.asarray(value).tolist(),'uncertain parameter' if name in ['gas_multiplier','growth_multiplier'] else 'fixed parameter c',source,status,
-     uncertainty='lognormal median 1, CV .10/.11/.12' if name in ['gas_multiplier','growth_multiplier'] else 'fixed; stochastic path parameters where applicable',
+ add(name,'c.'+name,unit,np.asarray(value).tolist(),
+     'uncertain parameter' if name in ['gas_multiplier','growth_multiplier','e_F'] else 'fixed parameter c',source,status,
+     uncertainty=('lognormal median 1, CV .10 for MCS' if name in ['gas_multiplier','growth_multiplier']
+                  else 'triangular distribution defined by c.e_F_triangular in design-study Monte Carlo' if name=='e_F'
+                  else 'defines provisional triangular distribution for design-study Monte Carlo' if name=='e_F_triangular'
+                  else 'fixed; stochastic path parameters where applicable'),
      currency='draft dollar year unspecified' if '$' in unit else 'not applicable')
 # Original synthetic-path assumptions retained as small visible literals.
 for code,value,unit,source in [

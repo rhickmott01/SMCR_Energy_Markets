@@ -1,0 +1,70 @@
+{
+  "runs_per_case": 1000,
+  "optimum": [
+    0.3,
+    6000000000.0,
+    0.0
+  ],
+  "policy_sampling": "bounded triangular centered at each optimum; at a bound, a majority atom at the bound plus a one-sided triangular tail",
+  "gas_growth_sampling": "multivarious lognormal, median 1, CV 0.10 each",
+  "e_F_sampling": {
+    "distribution": "triangular",
+    "low_mode_high": [
+      0.36,
+      0.45,
+      0.54
+    ],
+    "status": "provisional engineering range from existing +/-20% sensitivity"
+  },
+  "sampling_seeds": {
+    "gas_growth": 260514,
+    "e_F": 260515,
+    "policy": 260516
+  },
+  "path_seed": 42,
+  "uncertain_inputs": [
+    "r_gas",
+    "r_growth",
+    "e_F"
+  ],
+  "failure_definition": "any normalized g > 1e-10",
+  "failure_probability": [
+    {
+      "case": "a",
+      "runs": 1000,
+      "failures": 0,
+      "failure_probability": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.003826898586390522,
+      "g_unmet_violation_frequency": 0.0,
+      "g_adequacy_violation_frequency": 0.0,
+      "g_budget_violation_frequency": 0.0,
+      "reserve_target_violation_frequency": 1.0
+    },
+    {
+      "case": "b",
+      "runs": 1000,
+      "failures": 0,
+      "failure_probability": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.003826898586390522,
+      "g_unmet_violation_frequency": 0.0,
+      "g_adequacy_violation_frequency": 0.0,
+      "g_budget_violation_frequency": 0.0,
+      "reserve_target_violation_frequency": 1.0
+    },
+    {
+      "case": "c",
+      "runs": 1000,
+      "failures": 0,
+      "failure_probability": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.003826898586390522,
+      "g_unmet_violation_frequency": 0.0,
+      "g_adequacy_violation_frequency": 0.0,
+      "g_budget_violation_frequency": 0.0,
+      "reserve_target_violation_frequency": 1.0
+    }
+  ],
+  "note": "Conditional model frequencies, not PJM reliability probabilities; paths use common random numbers."
+}

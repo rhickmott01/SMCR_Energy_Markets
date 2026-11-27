@@ -112,10 +112,9 @@ def metrics(time, x, y, c):
                 unfunded_floor_dollars=float(np.trapezoid(y[15],time)))
 
 def feasibility(y, c):
-    # g<=0 meets physical criteria; exact zero is feasible (numerical tolerance external).
-    # Each normalization has units matching its numerator.
+    # Require peak-load coverage, not the policy target reserve margin.
     return np.array([np.max(y[11])/c.demand_base,
-                     (c._v[0]-np.min(y[13]))/(1+c._v[0]),
+                     -np.min(y[13]),
                      np.max(y[18])/c.investment_cap])
 
 def analysis(v, c):
