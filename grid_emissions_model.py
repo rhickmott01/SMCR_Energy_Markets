@@ -8,7 +8,7 @@ from grid_data import generate_paths
 Y_NAMES = ['G_N_MW','G_R_MW','G_F_MW','kappa_R','reliable_MW','price_target',
            'I_N','I_R','I_F','I_S','curtailment_MW','unmet_MW','annual_CO2_Mt',
            'adequacy_margin','budget','floor_unfunded','gross_revenue','retire_extra_MW_yr',
-           'budget_excess','demand_MW']
+           'budget_excess','demand_MW','subsidy_outlay']
 
 def investment_allocation(scores, lower, upper, budget):
     """Fund feasible floors first; ration impossible floors proportionally.
@@ -34,7 +34,7 @@ def investment_allocation(scores, lower, upper, budget):
     return spend, 0.
 
 def system(t, x, u, c):
-    """Return dx/dt (7,) and diagnostics (20,); t in years, u (13,)."""
+    """Return dx/dt (7,) and diagnostics (21,); t in years, u (13,)."""
     X = x[:4]
     E, K, price = x[4:]
     D, Dpk, aR, Pe, rN = u[:5]
@@ -57,20 +57,25 @@ def system(t, x, u, c):
     reliable = credits @ X
     required = (1+m)*Dpk
     target = c.P_cap_max*expit(c.sigma_k*(required-reliable)/required)
+    # SCC scenario: carbon charge on fossil energy only, floored so revenue >= 0.
+    energy_price = np.array([Pe, Pe, max(Pe-c.scc*c.e_F, 0.)])            #*
     revenues = price*credits*X
-    revenues[:3] += c.H*Pe*delivered
-    scores = revenues/(c.costs*np.maximum(X, 1.))
+    revenues[:3] += c.H*energy_price*delivered
+    # Subsidy scenario: public share s_j of capital cost; private I_j buys I_j/(c_j(1-s_j)) MW.
+    cost = c.costs*(1-c.subsidy)                                          #*
+    scores = revenues/(cost*np.maximum(X, 1.))
     budget = c.g*K
     invest, floor_gap = investment_allocation(scores, lower, upper, budget)
     # Smooth boundary: extra scheduled MW/yr is limited by a one-year stock taper.
     extra_retire = min(rN, X[0]/c.retirement_taper)
-    dX = invest/c.costs-c.delta*X
+    dX = invest/cost-c.delta*X
     dX[0] -= extra_retire
     emissions = c.H*(c.e_N*delivered[0]+c.e_F*delivered[2])/1e6
     dx = np.r_[dX, emissions, revenues.sum()-invest.sum(), (target-price)/c.tau_P]
     y = np.r_[GN, GR, GF, credit_R, reliable, target, invest,
               spill, unmet, emissions, reliable/Dpk-1, budget, floor_gap,
-              revenues.sum(), extra_retire, invest.sum()-budget, D]
+              revenues.sum(), extra_retire, invest.sum()-budget, D,
+              invest @ (c.subsidy/(1-c.subsidy))]                         # public outlay $/yr
     return dx, y
 
 def exogenous_inputs(time, c):
@@ -109,7 +114,8 @@ def metrics(time, x, y, c):
                 unmet_fraction=float(unmet_MWh/demand_MWh),
                 min_adequacy_margin=float(y[13].min()), final_capital_dollars=float(x[5,-1]),
                 investment_dollars=float(np.trapezoid(y[6:10].sum(axis=0), time)),
-                unfunded_floor_dollars=float(np.trapezoid(y[15],time)))
+                unfunded_floor_dollars=float(np.trapezoid(y[15],time)),
+                subsidy_outlay_dollars=float(np.trapezoid(y[20],time)))
 
 def feasibility(y, c):
     # Require peak-load coverage, not the policy target reserve margin.
@@ -128,11 +134,14 @@ def analysis(v, c):
         c._history_file.flush()
     return f,g
 
-def design_variable_study(v_list, context=None):
-    context = context or c()
+def design_variable_study(v_list, context=None, contexts=None):
+    """Simulate each v; optional per-scenario contexts carry non-design constants."""
+    contexts = contexts or [context or c()]*len(v_list)
     xs, ys, us, labels = [], [], [], []
-    for v in v_list:
+    for v, context in zip(v_list, contexts):
         time, x, dx, y, u = simulate(v, context)
         xs.append(x); ys.append(y); us.append(u)
-        labels.append(f'm={v[0]:.2f}, R floor=${v[1]/1e9:g}B/yr, retire ×{v[2]:g}')
+        extra = (f', subsidy {context.subsidy.max():.0%}' if context.subsidy.any() else '') + \
+                (f', SCC ${context.scc:g}/t' if context.scc else '')
+        labels.append(f'm={v[0]:.2f}, R floor=${v[1]/1e9:g}B/yr, retire ×{v[2]:g}{extra}')
     return time, xs, ys, us, labels

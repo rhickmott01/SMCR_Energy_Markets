@@ -30,7 +30,7 @@ def test_2024_pjm_reference_baseline_and_uncertain_emissions_factor():
     np.testing.assert_allclose(ctx.x_init[:4],[33452.6,27014.8,131812.3,5167.3])
     assert ctx.demand_base==94787.
     assert ctx.peak_factor*ctx.demand_base==pytest.approx(154045.)
-    np.testing.assert_allclose(ctx._r,[1.,1.,.45])
+    np.testing.assert_allclose(ctx._r,[1.,1.,.44])
     assert ctx._L==3
 
 def test_adequacy_constraint_requires_peak_coverage_not_policy_reserve_target():
@@ -42,7 +42,7 @@ def test_adequacy_constraint_requires_peak_coverage_not_policy_reserve_target():
 
 def test_emissions_hand_check_and_zero_factor():
     # 100 MW fossil x 8760 hours/yr x .45 t/MWh = 394200 t/yr = .3942 Mt/yr.
-    ctx=c(); x=np.array([0.,0.,1000.,0.,0.,0.,0.]); u=np.zeros(13)
+    ctx=c(e_F=.45); x=np.array([0.,0.,1000.,0.,0.,0.,0.]); u=np.zeros(13)
     u[:5]=[100.,130.,.3,30.,0.]; u[6::2]=1e10
     dx,y=system(0,x,u,ctx); assert dx[4]==pytest.approx(.3942)
     zero=c(e_N=0.,e_F=0.); t,x,dx,y,u=simulate(v_init,zero)
@@ -98,3 +98,22 @@ def test_gas_csv_validation(tmp_path):
     fitted=fit_gas(load_gas(path));assert fitted['n']==48 and np.isfinite(fitted['residual_sd'])
     d=pd.read_csv(path);d.loc[2,'gas_usd_mmbtu']=np.nan;d.to_csv(path,index=False)
     with pytest.raises(ValueError): load_gas(path)
+
+def test_zero_subsidy_and_scc_reproduce_pre_scenario_baseline_exactly():
+    # f recorded before the subsidy/SCC code was added (e_F=.45, commit 1b01edc).
+    f,g=analysis(v_init,c(e_F=.45))
+    assert f==7778.819248903974
+    t,x,dx,y,u=simulate(v_init,c())
+    assert np.all(y[20]==0.)
+
+def test_subsidy_build_rate_outlay_and_scc_revenue_floor():
+    x=c().x_init.copy(); u=np.zeros(13); u[:5]=[150000.,200000.,.3,30.,0.]; u[6::2]=1e10
+    base=c(); sub=c(subsidy=[.3,.3,0.,.3])
+    dx0,y0=system(0,x,u,base); dx1,y1=system(0,x,u,sub)
+    invest=y1[6:10]; np.testing.assert_allclose(dx1[:4]+sub.delta*x[:4],invest/(sub.costs*[.7,.7,1.,.7]))
+    assert y1[20]==pytest.approx(invest@[.3/.7,.3/.7,0.,.3/.7])
+    # $190/t x .44 t/MWh > $30/MWh: fossil energy revenue floors at zero, others unchanged.
+    dx2,y2=system(0,x,u,c(scc=190.))
+    fossil_energy=base.H*30.*y0[2]
+    assert y0[16]-y2[16]==pytest.approx(fossil_energy)
+    with pytest.raises(ValueError): c(subsidy=[0.,0.,.3,0.])

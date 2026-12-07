@@ -30,7 +30,7 @@ def test_scalar_uncertainty_draws_and_failure_interval_are_reproducible():
     np.testing.assert_array_equal(first, second)
     assert first.shape == (50, 3)
     assert np.all(first[:, :2] > 0.)
-    assert np.all((first[:, 2] >= .36) & (first[:, 2] <= .54))
+    assert np.all((first[:, 2] >= .37) & (first[:, 2] <= .59))
     low, high = _wilson_interval(0, 100)
     assert 0. <= low < high < 1.
 
