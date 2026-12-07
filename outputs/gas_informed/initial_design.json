@@ -1,14 +1,15 @@
 {
-  "cumulative_CO2_Mt": 12147.048851659085,
-  "unmet_MWh": 181338088.75189236,
-  "unmet_fraction": 0.0039100455858051605,
-  "min_adequacy_margin": -0.24109392468247248,
-  "final_capital_dollars": 505255445702.2525,
-  "investment_dollars": 1093027498105.0374,
+  "cumulative_CO2_Mt": 7930.9490717753615,
+  "unmet_MWh": 0.0,
+  "unmet_fraction": 0.0,
+  "min_adequacy_margin": 0.04729815426508366,
+  "final_capital_dollars": 224360105692.29034,
+  "investment_dollars": 896058589958.9968,
   "unfunded_floor_dollars": 0.0,
+  "subsidy_outlay_dollars": 0.0,
   "g": [
-    0.14933696111522254,
-    0.34008167363693265,
+    0.0,
+    -0.04729815426508366,
     7.62939453125e-16
   ]
 }

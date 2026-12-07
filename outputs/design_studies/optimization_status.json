@@ -15,7 +15,7 @@
     6000000000.0,
     0.0
   ],
-  "f_CO2_Mt": 6777.8166360799405,
+  "f_CO2_Mt": 6627.1984886115015,
   "g": [
     0.0,
     -0.030861868865341924,
@@ -24,17 +24,18 @@
   "nominal_uncertainty": [
     1.0,
     1.0,
-    0.45
+    0.44
   ],
   "path_seed": 42,
   "metrics": {
-    "cumulative_CO2_Mt": 6777.8166360799405,
+    "cumulative_CO2_Mt": 6627.1984886115015,
     "unmet_MWh": 0.0,
     "unmet_fraction": 0.0,
     "min_adequacy_margin": 0.030861868865341924,
     "final_capital_dollars": 300304273733.6395,
     "investment_dollars": 1032197523916.0343,
-    "unfunded_floor_dollars": 0.0
+    "unfunded_floor_dollars": 0.0,
+    "subsidy_outlay_dollars": 0.0
   },
   "reserve_target_met": false,
   "note": "NMS uses normalized policy coordinates and is a local search, not a global-optimum guarantee."

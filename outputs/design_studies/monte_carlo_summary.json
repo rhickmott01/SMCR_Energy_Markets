@@ -10,11 +10,11 @@
   "e_F_sampling": {
     "distribution": "triangular",
     "low_mode_high": [
-      0.36,
-      0.45,
-      0.54
+      0.37,
+      0.44,
+      0.59
     ],
-    "status": "provisional engineering range from existing +/-20% sensitivity"
+    "source": "low: NGCC at 7 MMBtu/MWh x EIA 53.07 kg/MMBtu; mode: EIA 2023 U.S. gas average; high: IMM 2024 PJM coal/gas generation mix"
   },
   "sampling_seeds": {
     "gas_growth": 260514,

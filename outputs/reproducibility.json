@@ -16,7 +16,7 @@
   },
   "multivarious_commit": "6b4ab41d8b13f72d71baa7c4dd646633378433a3",
   "remote": "https://github.com/rhickmott01/SMCR_Energy_Markets.git",
-  "branch": "pjm-first-iteration",
+  "branch": "project-completion",
   "installation_commands": [
     "python3 -m venv .venv",
     ".venv/bin/python -m pip install ../multivarious pytest pypdf",

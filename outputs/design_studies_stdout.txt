@@ -1,0 +1,145 @@
+{
+  "optimization": {
+    "optimizer": "multivarious.opt.nms",
+    "status": "converged_feasible",
+    "converged": true,
+    "feasible": true,
+    "iterations": 30,
+    "function_evaluations": 93,
+    "convergence_tolerances": {
+      "policy": 0.0001,
+      "objective": 0.0001,
+      "constraint": 1e-10
+    },
+    "v_opt": [
+      0.3,
+      6000000000.0,
+      0.0
+    ],
+    "f_CO2_Mt": 6627.1984886115015,
+    "g": [
+      0.0,
+      -0.030861868865341924,
+      7.62939453125e-16
+    ],
+    "nominal_uncertainty": [
+      1.0,
+      1.0,
+      0.44
+    ],
+    "path_seed": 42,
+    "metrics": {
+      "cumulative_CO2_Mt": 6627.1984886115015,
+      "unmet_MWh": 0.0,
+      "unmet_fraction": 0.0,
+      "min_adequacy_margin": 0.030861868865341924,
+      "final_capital_dollars": 300304273733.6395,
+      "investment_dollars": 1032197523916.0343,
+      "unfunded_floor_dollars": 0.0,
+      "subsidy_outlay_dollars": 0.0
+    },
+    "reserve_target_met": false,
+    "note": "NMS uses normalized policy coordinates and is a local search, not a global-optimum guarantee."
+  },
+  "monte_carlo": {
+    "runs_per_case": 1000,
+    "optimum": [
+      0.3,
+      6000000000.0,
+      0.0
+    ],
+    "policy_sampling": "bounded triangular centered at each optimum; at a bound, a majority atom at the bound plus a one-sided triangular tail",
+    "gas_growth_sampling": "multivarious lognormal, median 1, CV 0.10 each",
+    "e_F_sampling": {
+      "distribution": "triangular",
+      "low_mode_high": [
+        0.37,
+        0.44,
+        0.59
+      ],
+      "source": "low: NGCC at 7 MMBtu/MWh x EIA 53.07 kg/MMBtu; mode: EIA 2023 U.S. gas average; high: IMM 2024 PJM coal/gas generation mix"
+    },
+    "sampling_seeds": {
+      "gas_growth": 260514,
+      "e_F": 260515,
+      "policy": 260516
+    },
+    "path_seed": 42,
+    "uncertain_inputs": [
+      "r_gas",
+      "r_growth",
+      "e_F"
+    ],
+    "failure_definition": "any normalized g > 1e-10",
+    "failure_probability": [
+      {
+        "case": "a",
+        "runs": 1000,
+        "failures": 0,
+        "failure_probability": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.003826898586390522,
+        "g_unmet_violation_frequency": 0.0,
+        "g_adequacy_violation_frequency": 0.0,
+        "g_budget_violation_frequency": 0.0,
+        "reserve_target_violation_frequency": 1.0
+      },
+      {
+        "case": "b",
+        "runs": 1000,
+        "failures": 0,
+        "failure_probability": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.003826898586390522,
+        "g_unmet_violation_frequency": 0.0,
+        "g_adequacy_violation_frequency": 0.0,
+        "g_budget_violation_frequency": 0.0,
+        "reserve_target_violation_frequency": 1.0
+      },
+      {
+        "case": "c",
+        "runs": 1000,
+        "failures": 0,
+        "failure_probability": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.003826898586390522,
+        "g_unmet_violation_frequency": 0.0,
+        "g_adequacy_violation_frequency": 0.0,
+        "g_budget_violation_frequency": 0.0,
+        "reserve_target_violation_frequency": 1.0
+      }
+    ],
+    "note": "Conditional model frequencies, not PJM reliability probabilities; paths use common random numbers."
+  },
+  "surrogate": {
+    "method": "second-order Hermite MIMO polynomial with L1 penalty",
+    "inputs": [
+      "v_m",
+      "v_Rfloor",
+      "v_retire",
+      "r_gas",
+      "r_growth",
+      "e_F"
+    ],
+    "outputs": [
+      "f_CO2_Mt",
+      "g_adequacy"
+    ],
+    "omitted_constant_outputs": [
+      "g_unmet",
+      "g_budget"
+    ],
+    "training_fraction_percent": 70,
+    "split_seed": 7301,
+    "selected_penalty": 100000.0,
+    "heldout_correlations": {
+      "f_CO2_Mt": 0.9999394405305281,
+      "g_adequacy": 0.9945211186580666
+    },
+    "sparse_fraction": 0.4107142857142857,
+    "coefficient_zero_threshold": 0.001,
+    "criteria_passed": false,
+    "criteria": "held-out correlation 0.80\u20130.97 for every output and >50% zero coefficients",
+    "note": "Only case (a) is fitted; coefficient importance is a model-based screening measure."
+  }
+}

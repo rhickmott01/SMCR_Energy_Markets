@@ -18,12 +18,12 @@
   ],
   "training_fraction_percent": 70,
   "split_seed": 7301,
-  "selected_penalty": 19.306977288832496,
+  "selected_penalty": 100000.0,
   "heldout_correlations": {
-    "f_CO2_Mt": 0.9999197510595051,
-    "g_adequacy": 0.9944315452997683
+    "f_CO2_Mt": 0.9999394405305281,
+    "g_adequacy": 0.9945211186580666
   },
-  "sparse_fraction": 0.4642857142857143,
+  "sparse_fraction": 0.4107142857142857,
   "coefficient_zero_threshold": 0.001,
   "criteria_passed": false,
   "criteria": "held-out correlation 0.80\u20130.97 for every output and >50% zero coefficients",

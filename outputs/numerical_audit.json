@@ -1,8 +1,8 @@
 {
-  "max_relative_halved_step_difference": 0.0014691655973087358,
-  "final_CO2_coarse_Mt": 12038.452776053,
-  "final_CO2_fine_Mt": 12038.32756919903,
-  "min_capacity_MW": 4870.3857037801945,
+  "max_relative_halved_step_difference": 3.8927774216651965e-05,
+  "final_CO2_coarse_Mt": 7605.9565989283365,
+  "final_CO2_fine_Mt": 7605.968500344181,
+  "min_capacity_MW": 5072.426773698949,
   "min_capital_dollars": 50000000000.0,
   "generation_balance_max_abs_MW": 2.9103830456733704e-11,
   "max_spending_excess_dollars_per_year": 7.62939453125e-06,

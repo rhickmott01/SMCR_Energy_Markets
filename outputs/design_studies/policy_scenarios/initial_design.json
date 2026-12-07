@@ -1,11 +1,12 @@
 {
-  "cumulative_CO2_Mt": 7778.819248903974,
+  "cumulative_CO2_Mt": 7605.9565989283365,
   "unmet_MWh": 0.0,
   "unmet_fraction": 0.0,
   "min_adequacy_margin": 0.04651156512325705,
   "final_capital_dollars": 255113473861.88425,
   "investment_dollars": 997733390095.3866,
   "unfunded_floor_dollars": 0.0,
+  "subsidy_outlay_dollars": 0.0,
   "g": [
     0.0,
     -0.04651156512325705,
