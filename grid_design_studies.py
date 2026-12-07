@@ -264,7 +264,8 @@ def run_monte_carlo(out, optimum, n=1000, gas_history=None):
         'policy_sampling': 'bounded triangular centered at each optimum; at a bound, a majority atom at the bound plus a one-sided triangular tail',
         'gas_growth_sampling': 'multivarious lognormal, median 1, CV 0.10 each',
         'e_F_sampling': {'distribution': 'triangular', 'low_mode_high': list(c.e_F_triangular),
-                         'status': 'provisional engineering range from existing +/-20% sensitivity'},
+                         'source': 'low: NGCC at 7 MMBtu/MWh x EIA 53.07 kg/MMBtu; mode: EIA 2023 '
+                                   'U.S. gas average; high: IMM 2024 PJM coal/gas generation mix'},
         'sampling_seeds': {'gas_growth': SAMPLE_SEED, 'e_F': SAMPLE_SEED+1,
                            'policy': SAMPLE_SEED+2},
         'path_seed': PATH_SEED,
@@ -289,7 +290,8 @@ def fit_multivariate_surrogate(out, case_a_path, seed=7301):
         raise ValueError('Case (a) has no variable response to fit')
     X = data[x_names].to_numpy(dtype=float).T
     Y = data[y_names].to_numpy(dtype=float).T
-    penalties = np.geomspace(1e-3, 1e3, 15)
+    # multivarious l1 (pinned commit) adapts alfa internally, so search a wide range.
+    penalties = np.geomspace(1e-3, 1e6, 19)
     search_rows = []
     original_directory = Path.cwd()
     with tempfile.TemporaryDirectory(prefix='mimo-search-', dir=out) as search_dir:
