@@ -9,7 +9,7 @@ Runnable first iteration for System Dynamics for Climate Response. The seven-sta
 From this directory, the prepared environment works directly:
 
 ```sh
-export MPLCONFIGDIR=/private/tmp/pjm-mpl
+export MPLCONFIGDIR="${TMPDIR:-/tmp}/pjm-mpl"   # optional: any writable folder; on Windows use .venv\Scripts\python
 .venv/bin/python grid_demo.py scenarios
 .venv/bin/python -m pytest -q
 .venv/bin/python grid_demo.py uncertainty --runs 3 --out outputs/smoke
@@ -18,7 +18,7 @@ export MPLCONFIGDIR=/private/tmp/pjm-mpl
 .venv/bin/python grid_demo.py design-studies --runs 1000
 ```
 
-`scenarios` runs the initial design first, then baseline plus three comparisons. `all` additionally runs one-parameter sensitivity and three fixed-policy relative-CV ensembles. `optimize` runs bounded Nelder-Mead optimization. `design-studies` runs optimization, all three Monte Carlo cases, and the L1 Hermite MIMO surrogate; use `--runs` to select the ensemble size. These results are written under `outputs/design_studies/` (or `<--out>/design_studies/`) so the older draft outputs are not overwritten. There are no mandatory prompts or GUI requirements. `--out` selects a result folder.
+`scenarios` runs the initial design first, then baseline plus five paired comparisons (higher reserve, higher renewable floor, avoided nuclear retirement, 30% clean-energy subsidy, $190/t SCC charge) and a one-line SCC sensitivity (`scc_sensitivity.csv`). `all` additionally runs one-parameter sensitivity and three fixed-policy relative-CV ensembles. `optimize` runs bounded Nelder-Mead optimization. `design-studies` runs optimization, all three Monte Carlo cases, and the L1 Hermite MIMO surrogate; use `--runs` to select the ensemble size. These results are written under `outputs/design_studies/` (or `<--out>/design_studies/`) so the older draft outputs are not overwritten. There are no mandatory prompts or GUI requirements. `--out` selects a result folder.
 
 Optional official-data workflow:
 
@@ -48,7 +48,7 @@ The source-audit script needs local preserved reference originals from the suppl
 
 ## Install elsewhere
 
-Python 3.15.0 was used here; actual versions and API signatures are in `outputs/reproducibility.json`. The verified multivarious checkout is a **sibling** directory, outside this repository:
+Python 3.15.0 was used here (any recent Python 3 with `requirements.txt` should work, but only 3.15.0 was tested); actual versions and API signatures are in `outputs/reproducibility.json`. The verified multivarious checkout is a **sibling** directory, outside this repository:
 
 ```sh
 git clone https://github.com/hpgavin/multivarious ../multivarious

@@ -18,3 +18,20 @@ All 12 supplied PDFs are inventoried and preserved locally with SHA-256 in `refe
 | `energies-19-01557.pdf`; Henao Pérez & Guzman, *From Price-Taker to Price-Setter* | 2026; Colombian-inspired stylized hydrothermal market | PDF pp.4–5 §2 and Tables 1–2, 100 MW system and $/MWh costs; p.14 §4.3 limitations | Market power can matter, but 20% availability tipping points and 60/75 MW stress cases are not PJM parameters. No bidding, withholding, or oligopoly mechanism in v1. |
 
 No numerical constant was extracted from a PDF table image whose values could not be read reliably. For the four-hour battery assumption the text on Wang et al. PDF p.6 states the duration explicitly. Detailed tabular engineering numbers from the literature are otherwise deferred, avoiding false precision and incompatible geographic transfer.
+
+## Policy-scenario and emissions-factor sources (added December 2026)
+
+These public sources were consulted online on 2026-12-07 for the two policy scenarios and the uncertain fossil emissions factor. Each supplies a number used in `grid_constants.py`; none calibrates the rest of the model.
+
+| Source | What it supports | Value used |
+|---|---|---|
+| U.S. EPA (2023), *Report on the Social Cost of Greenhouse Gases: Estimates Incorporating Recent Scientific Advances*, Table ES.1 | Central SCC for the SCC scenario and the damage metric | $190/t CO₂, 2020$, 2% near-term discount rate, 2020 emissions; held constant |
+| Interagency Working Group on SC-GHG (2021), *Technical Support Document: Social Cost of Carbon, Methane, and Nitrous Oxide — Interim Estimates under EO 13990* | Low SCC sensitivity | $51/t CO₂, 2020$, 3% |
+| Executive Order 14154 (Jan. 20, 2025) and OMB memorandum M-25-27 (2025); CRS In Focus IF12916 (2025) | Status: federal use of SC-GHG withdrawn; IWG disbanded | Stated as context, not a model input |
+| NY DEC (2025), *Establishing a Value of Carbon: Guidelines for Use by State Agencies* (and appendix) | A PJM-neighboring state still applies EPA-2023-based values (~$193/t for 2020, 2%) | Context for choosing $190 |
+| RGGI auction results 2025; Vermont DPS RGGI annual report (Jan. 15, 2026) | Carbon price actually faced in RGGI PJM states (DE, MD, NJ; VA from July 2026) | 2025 weighted average $21.81/short ton ≈ $24/t (sensitivity) |
+| Inside Climate News (Nov. 12, 2025); RGGI Inc. statement welcoming Virginia (Apr. 29, 2026) | Pennsylvania RGGI exit (Act 45 of 2025); Virginia re-entry July 1, 2026 | Context only |
+| Cravath, Swaine & Moore (July 7, 2025), *"One Big Beautiful Bill" Enacted: Impact on Clean Energy Incentives*, pp. 1–5 | P.L. 119-21 changes to §45Y/§48E: wind/solar terminated unless construction began by July 4, 2026 or in service by end-2027; storage and nuclear 100% through 2033, 75% 2034, 50% 2035, 0% after | Rate s = 0.30 (base credit with prevailing wage/apprenticeship); you chose a constant rate, so the phase-out is described but not modeled |
+| U.S. EIA, FAQ 74 "How much carbon dioxide is produced per kWh of U.S. electricity generation?" (2023 data) | Emission rates: natural gas 0.96 lb/kWh (0.435 t/MWh), coal 2.31 lb/kWh (1.048 t/MWh); gas fuel coefficient 117 lb/MMBtu (53.07 kg/MMBtu) | e_F nominal 0.44; triangular low 0.37 (7 MMBtu/MWh × 53.07 kg) |
+| Monitoring Analytics (2025), *2024 Annual State of the Market Report for PJM* presentation, slide 18 (generation by fuel) and slide 21 (marginal fuel) | 2024 PJM generation: coal 14.5%, gas 44.5%; gas is the dominant marginal fuel | e_F triangular high 0.59 = (0.145·1.048 + 0.445·0.435)/0.590 |
+| PJM (2025), *2027/2028 Base Residual Auction Report* | PJM installed reserve margin target 20% for 2027/28 | Justifies keeping m ≤ 0.30 |

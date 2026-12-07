@@ -13,3 +13,4 @@ outputs/*.npz
 outputs/*/*.npz
 outputs/**/*.npz
 outputs/data/*.csv
+SMCR-project.pdf

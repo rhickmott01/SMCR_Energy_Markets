@@ -8,16 +8,16 @@ plt.rcParams.update({'font.family':'DejaVu Sans','font.size':9,'svg.fonttype':'n
 fig,ax=plt.subplots(figsize=(10,8),facecolor='white');ax.set(xlim=(0,10),ylim=(0,8));ax.axis('off')
 boxes={
  'sources':(0.2,6.4,2.9,1.1,'Official data / source audit','EIA Henry Hub: 2021–2025 monthly\nEIA PJM West RT Peak: 2025 diagnostic\nPJM day-ahead API: 401, access needed'),
- 'fit':(3.55,6.4,2.9,1.1,'Constants and uncertainty','Draft engineering assumptions\nGas: remove log trend + annual cycle\nSix-month residual blocks (optional)'),
+ 'fit':(3.55,6.4,2.9,1.1,'Constants and uncertainty','2024 PJM load/capacity anchors\nUncertain: gas, load growth, e_F\nScenarios: 30% subsidy; SCC $190/t'),
  'paths':(6.9,6.4,2.9,1.1,'Pre-generated inputs u(t)','Demand / peak / renewable availability\nGas → energy-price proxy: 7 gas + 5\nSeeded monthly paths; no ODE draws'),
  'policy':(.2,4.75,2.9,1.1,'Chosen policy v (2026)','m ∈ [0.05, 0.30]; R floor ∈ [0, 6] B$/yr\nExtra retirement multiplier ∈ [0, 2]\nv_init = [0.15, 2 B$/yr, 1]'),
  'model':(3.55,4.75,2.9,1.1,'Seven-state grid ODE','x = [X_N, X_R, X_F, X_S, E, K, P_cap]\nCapacity / emissions / capital stocks\nAdequacy → price → investment'),
  'solver':(6.9,4.75,2.9,1.1,'multivarious.ode.ode4u','Fourth-order Runge–Kutta\n2026–2056; monthly, 361 points\nOutputs: x(t), dx/dt, diagnostics y(t)'),
- 'optional':(.2,2.9,2.9,1.1,'Optional optimization: DEFERRED','Minimize cumulative operational CO₂\nFeasibility not established in v1\nNo optimizer evaluations or optimum'),
- 'analyzer':(3.55,2.9,2.9,1.1,'Analyzer: analysis(v, c)','f = E(30 years) [Mt CO₂]\ng: unmet load / reserve shortfall / budget\nInitial fleet fails feasibility screens'),
- 'scenarios':(6.9,2.9,2.9,1.1,'Scenario and sensitivity outputs','Initial design + one-lever comparisons\nCapacity, delivered generation, CO₂\nUnmet demand, price, capital, funding'),
- 'fixed':(.2,1.0,2.9,1.1,'Fixed-design uncertainty','Use v_init bypass; policies held fixed\n100 runs × CV scales 1.00 / 1.10 / 1.20\nScalar gas/load CVs: 0.10 / 0.11 / 0.12'),
- 'risk':(3.55,1.0,2.9,1.1,'Conditional risk outputs','CO₂ quantiles; constraint violations\nSeeds, scalar draws and full paths saved\nMonthly proxies are not LOLE or ELCC'),
+ 'optional':(.2,2.9,2.9,1.1,'Optimization: Nelder–Mead','Minimize cumulative operational CO₂\nsubject to g(v;c) ≤ 0 (nominal c)\nConvergence + constraint histories'),
+ 'analyzer':(3.55,2.9,2.9,1.1,'Analyzer: analysis(v, c)','f = E(30 years) [Mt CO₂]\ng: unmet load / peak shortfall / budget\nDimensionless; g ≤ 0 is feasible'),
+ 'scenarios':(6.9,2.9,2.9,1.1,'Scenario and sensitivity outputs','Six paired one-lever scenarios\n(reserve, floor, nuclear, subsidy, SCC)\nCO₂, adequacy, subsidy cost, damages'),
+ 'fixed':(.2,1.0,2.9,1.1,'Monte Carlo: cases a, b, c','(a) random v, c  (b) fixed v*, random c\n(c) random v, fixed c; 1,000 runs each\nFailure frequency + Wilson interval'),
+ 'risk':(3.55,1.0,2.9,1.1,'Multivariate sensitivity','Case (a) → mimo_srs, order-2 Hermite\nL1 penalty search; held-out correlation\nMost influential v and c for f and g'),
  'scope':(6.9,1.0,2.9,1.1,'Scope and provenance','Synthetic default; gas-informed option\nStorage: capacity proxy, no energy shift\nIllustrative fleet, no PJM calibration'),
 }
 for key,(x,y,w,h,title,body) in boxes.items():
@@ -38,13 +38,13 @@ arrow((3.53,3.45),(3.12,3.45),'f, g',True)
 arrow((1.65,4.73),(1.65,4.02),'v',True)
 ax.plot([.18,.07,.07],[5.05,5.05,1.55],color='#444444',lw=1.1)
 arrow((.07,1.55),(.18,1.55))
-ax.text(.08,3.42,'v_init bypass',rotation=90,fontsize=8,ha='left',va='center')
-arrow((1.9,2.12),(4.0,2.88),'sample c, paths; fixed v')
+ax.text(.08,3.42,'v* from optimizer',rotation=90,fontsize=8,ha='left',va='center')
+arrow((1.9,2.12),(4.0,2.88),'sample v and/or c')
 arrow((5,2.88),(5,2.12),'f, g samples')
 arrow((6.47,1.55),(6.88,1.55))
-ax.text(.2,7.85,'PJM policy, capacity and operational emissions: implemented v1 workflow',fontsize=14,fontweight='bold',va='top')
+ax.text(.2,7.85,'PJM policy, capacity and operational emissions: project workflow',fontsize=14,fontweight='bold',va='top')
 ax.text(.2,.5,'Key: v chosen policy; c constants; u exogenous paths; x states; y diagnostics; f objective; g ≤ 0 feasible.',fontsize=9)
-ax.text(.2,.23,'Adapted conceptually from supplied design_optimization_workflow_v6.png. Dashed links are deferred; no controller or system identification.',fontsize=8)
+ax.text(.2,.23,'Adapted conceptually from supplied design_optimization_workflow_v6.png. Dashed links are optimizer feedback; no controller or system identification.',fontsize=8)
 fig.subplots_adjust(left=.01,right=.99,top=.99,bottom=.01)
 out=Path('outputs/workflow');out.mkdir(exist_ok=True)
 for ext in ['svg','pdf','png']:fig.savefig(out/f'pjm_workflow.{ext}',dpi=300,facecolor='white')

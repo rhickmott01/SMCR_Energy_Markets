@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys,csv,ast
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from grid_constants import c,v_init,v_lb,v_ub
+from grid_constants import c,v_init,v_lb,v_ub,CLEAN_SUBSIDY,SCC_CENTRAL,SCC_SENSITIVITY
 from grid_emissions_model import Y_NAMES
 import numpy as np
 rows=[]
@@ -15,7 +15,7 @@ for i,(symbol,units) in enumerate(zip(['X_N','X_R','X_F','X_S','E','K','P_cap'],
  add(symbol,f'x[{i}]',units,c.x_init[i],'state',source,status,currency='draft dollar year unspecified' if i>=5 else 'not applicable')
 for i,(symbol,code,units) in enumerate(zip(['m','I_R_min','q_N'],['c._v[0]','c._v[1]','c._v[2]'],['fraction','$/year','dimensionless'])):
  add(symbol,code,units,v_init[i],'design variable v','draft reserve/floor/pulse; bounds are v1 study choices',bounds=f'[{v_lb[i]},{v_ub[i]}]',currency='draft dollar year unspecified' if i==1 else 'not applicable')
-unit_map={'base_year':'calendar year','years':'year','time_step':'year','H':'hours/year','costs':'$/MW','delta':'1/year','e_N':'t CO2/MWh','e_F':'t CO2/MWh','e_F_triangular':'t CO2/MWh','a_N':'fraction','a_F_max':'fraction','kappa_R0':'fraction','X_half':'MW','kappa_S':'fraction','storage_duration':'hours','P_cap_max':'$/MW-year','sigma_k':'dimensionless','tau_P':'year','g':'1/year','retirement_taper':'year','investment_cap':'$/year','demand_base':'MW','demand_growth':'1/year','peak_factor':'dimensionless','heat_rate':'MMBtu/MWh','var_OM':'$/MWh','gas_mean':'$/MMBtu','gas_revert':'1/year','gas_vol':'($/MMBtu)/sqrt(year)','gas_floor':'$/MMBtu','seed':'integer ID','gas_multiplier':'dimensionless','growth_multiplier':'dimensionless','scalar_cvs':'dimensionless'}
+unit_map={'base_year':'calendar year','years':'year','time_step':'year','H':'hours/year','costs':'$/MW','delta':'1/year','e_N':'t CO2/MWh','e_F':'t CO2/MWh','e_F_triangular':'t CO2/MWh','a_N':'fraction','a_F_max':'fraction','kappa_R0':'fraction','X_half':'MW','kappa_S':'fraction','storage_duration':'hours','P_cap_max':'$/MW-year','sigma_k':'dimensionless','tau_P':'year','g':'1/year','retirement_taper':'year','investment_cap':'$/year','demand_base':'MW','demand_growth':'1/year','peak_factor':'dimensionless','heat_rate':'MMBtu/MWh','var_OM':'$/MWh','gas_mean':'$/MMBtu','gas_revert':'1/year','gas_vol':'($/MMBtu)/sqrt(year)','gas_floor':'$/MMBtu','seed':'integer ID','gas_multiplier':'dimensionless','growth_multiplier':'dimensionless','scalar_cvs':'dimensionless','subsidy':'fraction','scc':'$/t CO2'}
 new={'base_year','retirement_taper','storage_duration','scalar_cvs','gas_multiplier','growth_multiplier','e_F_triangular'}
 for name,unit in unit_map.items():
  value=getattr(c,name);loc='grid_constants.py:c.'+name
@@ -27,16 +27,24 @@ for name,unit in unit_map.items():
           + ('; Average Hourly Load Plus Exports' if name=='demand_base'
              else '; derived Peak Load Plus Export / Average Hourly Load Plus Exports'))
  if name=='e_F_triangular':
-  status='provisional uncertainty assumption'
-  source='Existing +/-20% engineering sensitivity range; not a measured PJM distribution'
+  status='data-derived uncertainty range'
+  source=('low: NGCC at heat_rate 7 MMBtu/MWh x 53.07 kg CO2/MMBtu (EIA); mode: EIA FAQ 74 2023 U.S. natural gas 0.96 lb/kWh; '
+          'high: IMM 2024 SOM slide 18 generation shares (coal 14.5%, gas 44.5%) x EIA 2.31/0.96 lb/kWh')
+ if name=='e_F':
+  status='data-derived'; source='EIA FAQ 74 (2023): natural gas 0.96 lb CO2/kWh = 0.435 t/MWh, rounded'
+ if name in ['subsidy','scc']:
+  status='policy scenario constant (default 0 = baseline)'; source='grid_constants.py; scenario values below'
  if name=='H':status='unit convention'
  add(name,'c.'+name,unit,np.asarray(value).tolist(),
      'uncertain parameter' if name in ['gas_multiplier','growth_multiplier','e_F'] else 'fixed parameter c',source,status,
      uncertainty=('lognormal median 1, CV .10 for MCS' if name in ['gas_multiplier','growth_multiplier']
                   else 'triangular distribution defined by c.e_F_triangular in design-study Monte Carlo' if name=='e_F'
-                  else 'defines provisional triangular distribution for design-study Monte Carlo' if name=='e_F_triangular'
+                  else 'defines triangular distribution for design-study Monte Carlo' if name=='e_F_triangular'
                   else 'fixed; stochastic path parameters where applicable'),
-     currency='draft dollar year unspecified' if '$' in unit else 'not applicable')
+     currency='2020$ (EPA 2023 SC-GHG)' if name=='scc' else 'draft dollar year unspecified' if '$' in unit else 'not applicable')
+add('CLEAN_SUBSIDY','grid_constants.CLEAN_SUBSIDY','fraction (N,R,F,S)',CLEAN_SUBSIDY.tolist(),'scenario constant','IRC 45Y/48E base rate 30% with prevailing wage/apprenticeship (P.L. 117-169 IRA; retained for storage and nuclear by P.L. 119-21); constant-rate simplification','sourced policy rate')
+add('SCC_CENTRAL','grid_constants.SCC_CENTRAL','$/t CO2',SCC_CENTRAL,'scenario constant','EPA (2023) Report on the Social Cost of Greenhouse Gases, Table ES.1: 2020 emissions, 2% near-term discount rate','sourced (federal use withdrawn 2025, EO 14154)',currency='2020$')
+add('SCC_SENSITIVITY','grid_constants.SCC_SENSITIVITY','$/t CO2',list(SCC_SENSITIVITY),'scenario sensitivity','$51: IWG (2021) interim, 3%; $24: 2025 RGGI weighted average $21.81/short ton converted to metric ton','sourced',currency='2020$ / 2025$ (not inflation-adjusted)')
 # Original synthetic-path assumptions retained as small visible literals.
 for code,value,unit,source in [
  ('load_seasonal_amplitude',.08,'fraction','draft demand block'),('load_noise_sd',.02,'fraction','draft demand block'),
@@ -53,7 +61,7 @@ for i,(name,unit) in enumerate(zip(['D','D_peak','a_R','P_energy','r_N'],['MW','
 for j,k in enumerate('NRFS'):
  add(f'I_{k}_min',f'u[{5+2*j}]','$/year',2e9 if k=='R' else 0,'policy input','grid_emissions_model.py:exogenous_inputs; renewable floor uses v',currency='draft dollar year unspecified')
  add(f'I_{k}_max',f'u[{6+2*j}]','$/year',1e10,'fixed input cap','draft investment bounds',currency='draft dollar year unspecified')
-y_units=['MW','MW','MW','fraction','MW','$/MW-year']+['$/year']*4+['MW','MW','Mt CO2/year','fraction','$/year','$/year','$/year','MW/year','$/year','MW']
+y_units=['MW','MW','MW','fraction','MW','$/MW-year']+['$/year']*4+['MW','MW','Mt CO2/year','fraction','$/year','$/year','$/year','MW/year','$/year','MW','$/year']
 for i,(name,unit) in enumerate(zip(Y_NAMES,y_units)):
  add(name,f'y[{i}]',unit,'computed','diagnostic output','grid_emissions_model.py:system; formula in model note')
 add('f','analysis return f','Mt CO2','E[-1]','objective','grid_emissions_model.py:analysis')

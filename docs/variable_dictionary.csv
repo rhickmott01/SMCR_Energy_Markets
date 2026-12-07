@@ -16,8 +16,8 @@ H,c.H,hours/year,8760.0,,fixed parameter c,grid_constants.py:c.H; original grid 
 costs,c.costs,$/MW,"[9000000.0, 1200000.0, 1000000.0, 2000000.0]",,fixed parameter c,grid_constants.py:c.costs; original grid draft,illustrative,draft dollar year unspecified,none,fixed; stochastic path parameters where applicable
 delta,c.delta,1/year,"[0.016666666666666666, 0.04, 0.02857142857142857, 0.08333333333333333]",,fixed parameter c,grid_constants.py:c.delta; original grid draft,illustrative,not applicable,none,fixed; stochastic path parameters where applicable
 e_N,c.e_N,t CO2/MWh,0.0,,fixed parameter c,grid_constants.py:c.e_N; original grid draft,illustrative,not applicable,none,fixed; stochastic path parameters where applicable
-e_F,c.e_F,t CO2/MWh,0.45,,uncertain parameter,grid_constants.py:c.e_F; original grid draft,illustrative,not applicable,none,triangular distribution defined by c.e_F_triangular in design-study Monte Carlo
-e_F_triangular,c.e_F_triangular,t CO2/MWh,"[0.36, 0.45, 0.54]",,fixed parameter c,Existing +/-20% engineering sensitivity range; not a measured PJM distribution,provisional uncertainty assumption,not applicable,none,defines provisional triangular distribution for design-study Monte Carlo
+e_F,c.e_F,t CO2/MWh,0.44,,uncertain parameter,"EIA FAQ 74 (2023): natural gas 0.96 lb CO2/kWh = 0.435 t/MWh, rounded",data-derived,not applicable,none,triangular distribution defined by c.e_F_triangular in design-study Monte Carlo
+e_F_triangular,c.e_F_triangular,t CO2/MWh,"[0.37, 0.44, 0.59]",,fixed parameter c,"low: NGCC at heat_rate 7 MMBtu/MWh x 53.07 kg CO2/MMBtu (EIA); mode: EIA FAQ 74 2023 U.S. natural gas 0.96 lb/kWh; high: IMM 2024 SOM slide 18 generation shares (coal 14.5%, gas 44.5%) x EIA 2.31/0.96 lb/kWh",data-derived uncertainty range,not applicable,none,defines triangular distribution for design-study Monte Carlo
 a_N,c.a_N,fraction,0.92,,fixed parameter c,grid_constants.py:c.a_N; original grid draft,illustrative,not applicable,none,fixed; stochastic path parameters where applicable
 a_F_max,c.a_F_max,fraction,0.88,,fixed parameter c,grid_constants.py:c.a_F_max; original grid draft,illustrative,not applicable,none,fixed; stochastic path parameters where applicable
 kappa_R0,c.kappa_R0,fraction,0.55,,fixed parameter c,grid_constants.py:c.kappa_R0; original grid draft,illustrative,not applicable,none,fixed; stochastic path parameters where applicable
@@ -43,6 +43,11 @@ seed,c.seed,integer ID,42,,fixed parameter c,grid_constants.py:c.seed; original 
 gas_multiplier,c.gas_multiplier,dimensionless,1.0,,uncertain parameter,grid_constants.py:c.gas_multiplier; v1 implementation assumption,illustrative,not applicable,none,"lognormal median 1, CV .10 for MCS"
 growth_multiplier,c.growth_multiplier,dimensionless,1.0,,uncertain parameter,grid_constants.py:c.growth_multiplier; v1 implementation assumption,illustrative,not applicable,none,"lognormal median 1, CV .10 for MCS"
 scalar_cvs,c.scalar_cvs,dimensionless,"[0.1, 0.1]",,fixed parameter c,grid_constants.py:c.scalar_cvs; v1 implementation assumption,illustrative,not applicable,none,fixed; stochastic path parameters where applicable
+subsidy,c.subsidy,fraction,"[0.0, 0.0, 0.0, 0.0]",,fixed parameter c,grid_constants.py; scenario values below,policy scenario constant (default 0 = baseline),not applicable,none,fixed; stochastic path parameters where applicable
+scc,c.scc,$/t CO2,0.0,,fixed parameter c,grid_constants.py; scenario values below,policy scenario constant (default 0 = baseline),2020$ (EPA 2023 SC-GHG),none,fixed; stochastic path parameters where applicable
+CLEAN_SUBSIDY,grid_constants.CLEAN_SUBSIDY,"fraction (N,R,F,S)","[0.3, 0.3, 0.0, 0.3]",,scenario constant,IRC 45Y/48E base rate 30% with prevailing wage/apprenticeship (P.L. 117-169 IRA; retained for storage and nuclear by P.L. 119-21); constant-rate simplification,sourced policy rate,not applicable,none,fixed
+SCC_CENTRAL,grid_constants.SCC_CENTRAL,$/t CO2,190.0,,scenario constant,"EPA (2023) Report on the Social Cost of Greenhouse Gases, Table ES.1: 2020 emissions, 2% near-term discount rate","sourced (federal use withdrawn 2025, EO 14154)",2020$,none,fixed
+SCC_SENSITIVITY,grid_constants.SCC_SENSITIVITY,$/t CO2,"[51.0, 24.0]",,scenario sensitivity,"$51: IWG (2021) interim, 3%; $24: 2025 RGGI weighted average $21.81/short ton converted to metric ton",sourced,2020$ / 2025$ (not inflation-adjusted),none,fixed
 load_seasonal_amplitude,load_seasonal_amplitude,fraction,0.08,,fixed parameter c / input construction,grid_data.py or grid_emissions_model.py; draft demand block,illustrative,not applicable,none,fixed
 load_noise_sd,load_noise_sd,fraction,0.02,,fixed parameter c / input construction,grid_data.py or grid_emissions_model.py; draft demand block,illustrative,not applicable,none,fixed
 peak_seasonal_amplitude,peak_seasonal_amplitude,fraction,0.1,,fixed parameter c / input construction,grid_data.py or grid_emissions_model.py; draft peak block,illustrative,not applicable,none,fixed
@@ -92,6 +97,7 @@ gross_revenue,y[16],$/year,computed,,diagnostic output,grid_emissions_model.py:s
 retire_extra_MW_yr,y[17],MW/year,computed,,diagnostic output,grid_emissions_model.py:system; formula in model note,illustrative,not applicable,none,fixed
 budget_excess,y[18],$/year,computed,,diagnostic output,grid_emissions_model.py:system; formula in model note,illustrative,not applicable,none,fixed
 demand_MW,y[19],MW,computed,,diagnostic output,grid_emissions_model.py:system; formula in model note,illustrative,not applicable,none,fixed
+subsidy_outlay,y[20],$/year,computed,,diagnostic output,grid_emissions_model.py:system; formula in model note,illustrative,not applicable,none,fixed
 f,analysis return f,Mt CO2,E[-1],,objective,grid_emissions_model.py:analysis,illustrative,not applicable,none,fixed
 g1,analysis return g[0],dimensionless,computed,,feasibility metric,grid_emissions_model.py:feasibility; normalization in model note,illustrative,not applicable,none,fixed
 g2,analysis return g[1],dimensionless,computed,,feasibility metric,grid_emissions_model.py:feasibility; normalization in model note,illustrative,not applicable,none,fixed
