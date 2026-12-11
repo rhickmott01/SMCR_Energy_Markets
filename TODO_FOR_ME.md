@@ -9,11 +9,13 @@
   3. The fossil-only SCC charge *raised* emissions in the model. When you saw that, did you conclude something about carbon pricing, or about the model? What would you change first?
   4. The optimizer pushed every lever to its bound. How did that change your view of what an optimization can tell you when the objective has no cost term?
 - [ ] **Export the AI chats** used for the project, including this Claude Code session and the earlier Copilot session credited in commit `1b01edc`.
-- [ ] **Diagram (item 2)**: Figure 1 is the regenerated `outputs/workflow/pjm_workflow.png`. Replace it with a hand-drawn one if you prefer.
+- [x] **Diagram (item 2)**: decided to keep the generated `outputs/workflow/pjm_workflow.png`.
 - [ ] **Export the report to PDF** from Word and check the page count. The target is about 8–12 pages at 1.5 spacing; I estimate 12–14 including cover and references, but could not render it here. If it's long, the easiest cuts are Figure 5 and the coding table in §6 (summarize it in two sentences instead).
 - [ ] Note that `scripts/build_project_report.py` also overwrites `~/Desktop/project_report.docx` (it did this before my changes).
 
-## Judgment calls I made after Step 0 (please review)
+## Judgment calls I made after Step 0 — reviewed by Rob on 2026-12-11
+
+All kept as implemented: (1) keep the honest "not met" surrogate result; (2) keep the five figures; (3) keep fossil-only SCC sensitivity runs; (4) $/t avoided for the subsidy only; (5) leave the legacy CV runs unused; (6) keep the subsidy-outlay output and plot. Figure 1: keep the generated workflow diagram.
 
 1. **Surrogate criteria not met (§10).** The search was widened from 1e-3..1e3 to 1e-3..1e6, and the held-out correlation stays at about 1.00 / 0.995 at every penalty. The cause: in the pinned multivarious commit `6b4ab41`, `fit/l1.py` starts from the least-squares solution and adapts `alfa` internally (×1.2 or ÷1.1 per step), so the `L1_pnlty` argument barely changes the fit. Upstream (`182eed1`) rewrote `l1.py` and `mimo_srs.py`; `ode`, `opt` and `rvs` are unchanged, so simulations would be identical.
    - I did **not** test or install the upstream version: running freshly downloaded code was blocked in this session.
